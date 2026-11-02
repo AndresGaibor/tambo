@@ -1,0 +1,11 @@
+.viewPop {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  min-width: 170px;
+}
+
+.viewCheck {
+  margin-left: auto;
+  color: var(--accent-text);
+}

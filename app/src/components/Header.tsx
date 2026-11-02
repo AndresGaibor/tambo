@@ -8,6 +8,7 @@ import { ThemeButton } from "./ThemeButton";
 import { ViewButton } from "./ViewButton";
 import { MachineButton } from "./MachineButton";
 import { GlobalStatus } from "./GlobalStatus";
+import styles from "./Header.module.css";
 
 export function Header() {
   const editing = useStore((s) => s.editing);
@@ -26,11 +27,11 @@ export function Header() {
   }, [searchOpen]);
 
   return (
-    <header className="header" data-search-open={searchOpen ? "true" : "false"}>
-      <div className="header-left">
+    <header className={styles.header} data-search-open={searchOpen ? "true" : "false"}>
+      <div className={styles.left}>
         <button
           type="button"
-          className="btn btn-icon btn-ghost search-mobile-btn"
+          className={`btn btn-icon btn-ghost ${styles.searchMobileBtn}`}
           aria-label={searchOpen ? "Cerrar búsqueda" : "Buscar"}
           aria-expanded={searchOpen}
           aria-controls="portal-search"
@@ -42,15 +43,15 @@ export function Header() {
             <Search size={16} strokeWidth={1.75} />
           )}
         </button>
-        <span className="brand">
+        <span className={styles.brand}>
           <Logo />
           <h1>Tambo</h1>
         </span>
       </div>
-      <div className="header-search">
+      <div className={styles.search}>
         <SearchBar />
       </div>
-      <div className="header-right">
+      <div className={styles.right}>
         <GlobalStatus />
         <MachineButton />
         <ViewButton />
@@ -79,7 +80,7 @@ export function Header() {
         </button>
         {editing && saveStatus !== "idle" && (
           <span
-            className={`save-status${saveStatus === "error" ? " save-error" : ""}`}
+            className={`${styles.saveStatus}${saveStatus === "error" ? ` ${styles.saveError}` : ""}`}
             role="status"
           >
             {saveStatus === "saving" ? "Guardando…" : saveStatus === "saved" ? "Guardado" : "Error"}

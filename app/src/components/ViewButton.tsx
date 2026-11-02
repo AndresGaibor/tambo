@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronDown, LayoutGrid, Rows3 } from "lucide-react";
 import { useStore, type ViewMode } from "../store";
+import styles from "./ViewButton.module.css";
 
 export function ViewButton() {
   const view = useStore((s) => s.view);
@@ -60,7 +61,7 @@ export function ViewButton() {
         <ChevronDown size={14} strokeWidth={1.75} className="chevron" />
       </button>
       {open && (
-        <div className="menu view-pop" role="menu" aria-label="Vista" ref={ref}>
+        <div className={`menu ${styles.viewPop}`} role="menu" aria-label="Vista" ref={ref}>
           <button
             type="button"
             className="menu-item"
@@ -70,7 +71,7 @@ export function ViewButton() {
           >
             <LayoutGrid size={15} strokeWidth={1.75} /> Compacta
             {view === "compact" && (
-              <span className="view-check" aria-hidden="true">
+              <span className={styles.viewCheck} aria-hidden="true">
                 ✓
               </span>
             )}
@@ -84,7 +85,7 @@ export function ViewButton() {
           >
             <Rows3 size={15} strokeWidth={1.75} /> Portadas
             {view === "covers" && (
-              <span className="view-check" aria-hidden="true">
+              <span className={styles.viewCheck} aria-hidden="true">
                 ✓
               </span>
             )}

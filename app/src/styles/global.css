@@ -569,3 +569,43 @@ textarea:focus-visible {
     height: 44px;
   }
 }
+
+/* Controles de encabezado compartidos por sus subcomponentes. */
+.theme-btn {
+  padding: 0 var(--space-4);
+}
+
+.btn-text {
+  font-size: var(--font-size-md);
+}
+
+@media (max-width: 1024px) {
+  .theme-btn .btn-text {
+    display: none;
+  }
+
+  .theme-btn {
+    width: 32px;
+    justify-content: center;
+    padding: 0;
+  }
+}
+
+/* Grid de datos compartido por el panel de recursos y el detalle. */
+.server-pop-grid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-5);
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-md);
+}
+
+.server-pop-grid dt {
+  color: var(--text-muted);
+}
+
+.server-pop-grid dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+}

@@ -4,6 +4,7 @@ import { useStore } from "../store";
 import { flattenApps } from "../schema";
 import { agoOf, appCountLabel, clockOf, countLabel } from "../lib/format";
 import { statusBreakdown, statusCounts } from "../lib/status";
+import styles from "./GlobalStatus.module.css";
 
 export function GlobalStatus() {
   const config = useStore((s) => s.config);
@@ -44,11 +45,11 @@ export function GlobalStatus() {
 
   return (
     <>
-      {!online && <span className="badge-offline">Sin conexión</span>}
+      {!online && <span className={styles.offline}>Sin conexión</span>}
       {stale && (
         <button
           type="button"
-          className="badge-stale"
+          className={styles.stale}
           onClick={() => void loadHealth()}
           title={`Última lectura: ${clockOf(healthUpdatedAt)}. Vuelve a leer el estado del servidor; no inicia una comprobación.`}
         >
@@ -56,17 +57,17 @@ export function GlobalStatus() {
         </button>
       )}
       <span
-        className="global-status"
+        className={styles.status}
         title={hasHealth ? `Resumen de estados: ${breakdown}` : summary}
       >
-        <span className="global-status-long">{summary}</span>
-        <span className="global-status-short">
+        <span className={styles.long}>{summary}</span>
+        <span className={styles.short}>
           {counts.available}/{total}
         </span>
       </span>
       {healthUpdatedAt > 0 && (
         <span
-          className="global-checked"
+          className={styles.checked}
           title="Momento en que la interfaz leyó el último estado del servidor. Actualizar la vista no inicia comprobaciones."
         >
           Vista {agoOf(healthUpdatedAt)}
@@ -74,7 +75,7 @@ export function GlobalStatus() {
       )}
       <button
         type="button"
-        className="btn btn-ghost global-refresh"
+        className={`btn btn-ghost ${styles.refresh}`}
         aria-label={refreshing ? "Comprobando servicios" : "Comprobar servicios"}
         title="Pide al servidor que compruebe las URLs de las aplicaciones y después actualiza la vista"
         onClick={() => void refresh()}

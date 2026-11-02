@@ -3,6 +3,7 @@ import { Search, X } from "lucide-react";
 import { useStore } from "../store";
 import { filterGroups, firstMatch } from "../lib/search";
 import { openApp } from "../lib/format";
+import styles from "./SearchBar.module.css";
 
 export function SearchBar() {
   const query = useStore((s) => s.query);
@@ -15,8 +16,8 @@ export function SearchBar() {
   );
 
   return (
-    <div className="search" id="portal-search">
-      <span className="search-icon">
+    <div className={styles.search} id="portal-search">
+      <span className={styles.icon}>
         <Search size={16} strokeWidth={1.75} />
       </span>
       <input
@@ -42,14 +43,14 @@ export function SearchBar() {
       {query ? (
         <button
           type="button"
-          className="search-clear"
+          className={styles.clear}
           aria-label="Limpiar búsqueda"
           onClick={() => setQuery("")}
         >
           <X size={14} strokeWidth={1.75} />
         </button>
       ) : (
-        <kbd className="search-hint" aria-hidden="true">
+        <kbd className={styles.hint} aria-hidden="true">
           {isMac ? "⌘K" : "Ctrl K"}
         </kbd>
       )}

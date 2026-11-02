@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
 import { Server } from "lucide-react";
 import { MachinePanel } from "./MachinePanel";
+import styles from "./MachineButton.module.css";
 
 export function MachineButton() {
   const [open, setOpen] = useState(false);
@@ -9,7 +10,7 @@ export function MachineButton() {
     <>
       <button
         type="button"
-        className="btn btn-ghost theme-btn machine-btn"
+        className={`btn btn-ghost theme-btn ${styles.machineBtn}`}
         ref={anchorRef}
         aria-expanded={open}
         aria-haspopup="dialog"

@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { sablierInstances, sablierWord, useStore } from "../store";
 import { agoOf, clockOf, fmtBytes, fmtCpu } from "../lib/format";
+import styles from "./MachinePanel.module.css";
 
 export function MachinePanel({
   onClose,
@@ -204,13 +205,18 @@ export function MachinePanel({
   };
 
   return (
-    <div className="menu server-pop" role="dialog" aria-label="Recursos del servidor" ref={ref}>
-      <header className="server-pop-header">
-        <div className="server-pop-header-content">
-          <Activity size={18} strokeWidth={1.75} className="server-pop-icon" />
+    <div
+      className={`menu ${styles.panel}`}
+      role="dialog"
+      aria-label="Recursos del servidor"
+      ref={ref}
+    >
+      <header className={styles.header}>
+        <div className={styles.headerContent}>
+          <Activity size={18} strokeWidth={1.75} className={styles.icon} />
           <div>
-            <p className="server-pop-title">Recursos del servidor</p>
-            <p className="server-pop-subtitle">
+            <p className={styles.title}>Recursos del servidor</p>
+            <p className={styles.subtitle}>
               VM oci · {machine?.cores ?? 4} núcleos · {fmtBytes(machine?.memoryTotalBytes ?? 0)}{" "}
               totales
             </p>
@@ -229,7 +235,7 @@ export function MachinePanel({
           </button>
           <button
             type="button"
-            className="btn btn-icon btn-ghost server-pop-close"
+            className={`btn btn-icon btn-ghost ${styles.close}`}
             onClick={onClose}
             aria-label="Cerrar"
           >
@@ -241,20 +247,23 @@ export function MachinePanel({
       {machine ? (
         <>
           {sablierOk === false && (
-            <div className="server-pop-banner" role="alert">
+            <div className={styles.banner} role="alert">
               <AlertTriangle size={14} strokeWidth={1.75} />
               Sablier no responde: las aplicaciones no escalarán a cero automáticamente.
             </div>
           )}
-          <div className="server-pop-metrics">
+          <div className={styles.metrics}>
             {/* CPU Metric with Sparkline */}
-            <div className="metric-card" style={{ "--metric-color": cpuColor } as CSSProperties}>
-              <div className="metric-header">
-                <div className="metric-label">
+            <div
+              className={styles.metricCard}
+              style={{ "--metric-color": cpuColor } as CSSProperties}
+            >
+              <div className={styles.metricHeader}>
+                <div className={styles.metricLabel}>
                   <Cpu size={14} strokeWidth={1.75} />
                   <span>CPU</span>
                 </div>
-                <span className="metric-value" style={{ color: cpuColor }}>
+                <span className={styles.metricValue} style={{ color: cpuColor }}>
                   {fmtCpu(machine.cpuPercent)}%
                 </span>
               </div>
@@ -275,16 +284,16 @@ export function MachinePanel({
                   )}
                 </svg>
               </div>
-              <div className="metric-bar-track">
+              <div className={styles.metricBarTrack}>
                 <div
-                  className="metric-bar"
+                  className={styles.metricBar}
                   style={{
                     width: `${cpuPercent}%`,
                     backgroundColor: cpuColor,
                   }}
                 />
               </div>
-              <p className="metric-detail">
+              <p className={styles.metricDetail}>
                 {fmtCpu(machine.cpuPercent)}% de {machine.cores} núcleos · Carga:{" "}
                 {machine.load1.toFixed(2)}
                 {totalServiceCpu > 0 && <span> · Servicios: {fmtCpu(totalServiceCpu)}%</span>}
@@ -292,13 +301,16 @@ export function MachinePanel({
             </div>
 
             {/* RAM Metric with Sparkline */}
-            <div className="metric-card" style={{ "--metric-color": ramColor } as CSSProperties}>
-              <div className="metric-header">
-                <div className="metric-label">
+            <div
+              className={styles.metricCard}
+              style={{ "--metric-color": ramColor } as CSSProperties}
+            >
+              <div className={styles.metricHeader}>
+                <div className={styles.metricLabel}>
                   <HardDrive size={14} strokeWidth={1.75} />
                   <span>RAM</span>
                 </div>
-                <span className="metric-value" style={{ color: ramColor }}>
+                <span className={styles.metricValue} style={{ color: ramColor }}>
                   {fmtBytes(machine.memoryUsedBytes)} / {fmtBytes(machine.memoryTotalBytes)}
                 </span>
               </div>
@@ -319,16 +331,16 @@ export function MachinePanel({
                   )}
                 </svg>
               </div>
-              <div className="metric-bar-track">
+              <div className={styles.metricBarTrack}>
                 <div
-                  className="metric-bar"
+                  className={styles.metricBar}
                   style={{
                     width: `${ramPercent}%`,
                     backgroundColor: ramColor,
                   }}
                 />
               </div>
-              <p className="metric-detail">
+              <p className={styles.metricDetail}>
                 {fmtBytes(machine.memoryUsedBytes)} de {fmtBytes(machine.memoryTotalBytes)} (
                 {ramPercent}%)
                 {totalServiceMem > 0 && <span> · Servicios: {fmtBytes(totalServiceMem)}</span>}
@@ -336,13 +348,16 @@ export function MachinePanel({
             </div>
 
             {/* Load Metric with Sparkline */}
-            <div className="metric-card" style={{ "--metric-color": loadColor } as CSSProperties}>
-              <div className="metric-header">
-                <div className="metric-label">
+            <div
+              className={styles.metricCard}
+              style={{ "--metric-color": loadColor } as CSSProperties}
+            >
+              <div className={styles.metricHeader}>
+                <div className={styles.metricLabel}>
                   <Activity size={14} strokeWidth={1.75} />
                   <span>Carga</span>
                 </div>
-                <span className="metric-value" style={{ color: loadColor }}>
+                <span className={styles.metricValue} style={{ color: loadColor }}>
                   {machine.load1.toFixed(2)}
                 </span>
               </div>
@@ -367,16 +382,16 @@ export function MachinePanel({
                   )}
                 </svg>
               </div>
-              <div className="metric-bar-track">
+              <div className={styles.metricBarTrack}>
                 <div
-                  className="metric-bar"
+                  className={styles.metricBar}
                   style={{
                     width: `${loadPercent}%`,
                     backgroundColor: loadColor,
                   }}
                 />
               </div>
-              <p className="metric-detail">
+              <p className={styles.metricDetail}>
                 Load 1m: {machine.load1.toFixed(2)} de {machine.cores} ({loadPercent}%)
               </p>
             </div>
@@ -419,8 +434,8 @@ export function MachinePanel({
           )}
 
           {sablier.length > 0 && (
-            <div className="server-pop-details">
-              <details className="server-pop-services" open={expandedServices}>
+            <div className={styles.details}>
+              <details className={styles.services} open={expandedServices}>
                 <summary onClick={() => setExpandedServices(!expandedServices)}>
                   <span>
                     Sablier · {sablierSinSesion} sin sesión / {sablierEnSesion} en sesión
@@ -431,13 +446,13 @@ export function MachinePanel({
                 </summary>
                 <ul>
                   {sablier.map((entry) => (
-                    <li key={entry.unit} className="sablier-row">
+                    <li key={entry.unit} className={styles.sablierRow}>
                       <code>{entry.unit.replace(/\.service$/, "")}</code>
-                      <span className="sablier-group">
+                      <span className={styles.sablierGroup}>
                         {entry.state.groups.length > 0 ? entry.state.groups.join(", ") : "—"}
                       </span>
                       <span
-                        className="sablier-status"
+                        className={styles.sablierStatus}
                         data-tone={entry.state.sessionActive ? "on" : "off"}
                       >
                         {sablierWord(entry.state)}
@@ -446,18 +461,18 @@ export function MachinePanel({
                   ))}
                 </ul>
                 {sablierSinSesion > 0 && sablierFreedBytes > 0 && (
-                  <p className="server-pop-note">
+                  <p className={styles.note}>
                     Sablier mantiene {sablierSinSesion} aplicaciones sin sesión, liberando ~
                     {fmtBytes(sablierFreedBytes)}.
                   </p>
                 )}
                 {sleepingMinutes > 0 && (
-                  <p className="server-pop-note">
+                  <p className={styles.note}>
                     Últimos 15 min: ~{sleepingMinutes} minutos de aplicación suspendidos (ahorro de
                     RAM).
                   </p>
                 )}
-                <p className="server-pop-note">
+                <p className={styles.note}>
                   <Zap size={13} strokeWidth={1.75} />
                   Escala a cero: tras 30 min sin tráfico Sablier detiene la instancia. Al abrir la
                   app, el portal pide a Sablier que la despierte y abra sesión.
@@ -466,8 +481,8 @@ export function MachinePanel({
             </div>
           )}
 
-          <div className="server-pop-details">
-            <p className="server-pop-note">
+          <div className={styles.details}>
+            <p className={styles.note}>
               <strong>Origen:</strong> contadores de systemd y cgroups del host de la VM (no el
               MacBook).
               <br />
@@ -477,14 +492,14 @@ export function MachinePanel({
               Actualizado {agoOf(healthUpdatedAt)} ({clockOf(healthUpdatedAt)}).
             </p>
             {compartidas > 0 && (
-              <p className="server-pop-note warning">
+              <p className={`${styles.note} ${styles.warning}`}>
                 <AlertTriangle size={13} strokeWidth={1.75} />
                 {compartidas} unidad(es) sirven a varias aplicaciones: su memoria y CPU son del
                 conjunto y no se atribuyen a cada aplicación individual.
               </p>
             )}
             {Object.keys(services).length > 0 && (
-              <details className="server-pop-services" open={expandedServices}>
+              <details className={styles.services} open={expandedServices}>
                 <summary onClick={() => setExpandedServices(!expandedServices)}>
                   <span>Unidades con métricas ({unidades.length})</span>
                   <span className="chevron">
@@ -515,14 +530,14 @@ export function MachinePanel({
                             <Cpu size={11} strokeWidth={1.5} />
                             {fmtCpu(cpu)}%<span className="pct">({cpuPct}% total)</span>
                           </span>
-                          {isShared && <span className="shared-badge">×{entry.shared}</span>}
+                          {isShared && <span className={styles.sharedBadge}>×{entry.shared}</span>}
                           {isShared && (
-                            <details className="shared-unit-breakdown">
+                            <details className={styles.sharedUnit}>
                               <summary>
                                 <Users size={11} strokeWidth={1.5} />
                                 Desglose estimado ({entry.shared} aplicaciones)
                               </summary>
-                              <dl className="breakdown-grid">
+                              <dl className={styles.breakdownGrid}>
                                 <dt>Total</dt>
                                 <dd>
                                   <span>{fmtBytes(mem)}</span>
@@ -547,7 +562,7 @@ export function MachinePanel({
           </div>
         </>
       ) : (
-        <div className="server-pop-empty">
+        <div className={styles.empty}>
           <Activity size={32} strokeWidth={1.5} />
           <p>Sin datos del servidor todavía</p>
         </div>
