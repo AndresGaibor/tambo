@@ -1,52 +1,16 @@
-export type { HealthEntry, HealthStatus } from "../../server/health";
-import type { HealthEntry } from "../../server/health";
 import type { AppEntry, Settings } from "../schema";
 
-export function hostOf(url: string): string {
-  try {
-    return new URL(url).host;
-  } catch {
-    return url;
-  }
+export function plural(n: number, one: string, many: string): string {
+  return n === 1 ? one : many;
 }
 
-export function statusVar(entry: HealthEntry | undefined): string {
-  if (entry?.status === "up")
-    return entry.ms !== undefined && entry.ms >= 1000 ? "var(--warn)" : "var(--ok)";
-  if (entry?.status === "down") return "var(--down)";
-  return "var(--unknown)";
+/** "1 aplicación" / "4 aplicaciones". Una sola regla para todos los conteos. */
+export function countLabel(n: number, one: string, many: string): string {
+  return `${n} ${plural(n, one, many)}`;
 }
 
-function relative(ms: number): string {
-  const seconds = Math.max(0, Math.round(ms / 1000));
-  if (seconds < 60) return `${seconds} s`;
-  const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes} min`;
-  return `${Math.round(minutes / 60)} h`;
-}
-
-function since(entry: HealthEntry, now: number): number {
-  return entry.checkedAt ? now - Date.parse(entry.checkedAt) : 0;
-}
-
-/** Texto corto del estado, para mostrar con el punto. */
-export function statusWord(entry: HealthEntry | undefined): string {
-  if (!entry || entry.status === "unknown") return "Sin comprobar";
-  if (entry.status === "down") return "Sin respuesta";
-  // El amarillo comunica lentitud: el texto lo dice, nunca solo el color.
-  return entry.ms !== undefined && entry.ms >= 1_000 ? "Lenta" : "Activa";
-}
-
-/** Texto de estado para tooltip y atributo accesible. */
-export function statusText(entry: HealthEntry | undefined, now = Date.now()): string {
-  if (!entry || entry.status === "unknown") return "Sin comprobar";
-  if (entry.status === "down") {
-    return `Sin respuesta desde hace ${relative(since(entry, now))}`;
-  }
-  const slow = entry.ms !== undefined && entry.ms >= 1000;
-  const head = slow ? "Lenta" : "Activa";
-  const ms = entry.ms !== undefined ? `, ${entry.ms} ms` : "";
-  return `${head}${ms}, hace ${relative(since(entry, now))}`;
+export function appCountLabel(n: number): string {
+  return countLabel(n, "aplicación", "aplicaciones");
 }
 
 /** Inicial del nombre para portadas y anclados. */
@@ -69,11 +33,40 @@ export function fmtCpu(percent: number | null | undefined): string {
   return String(percent < 10 ? Math.round(percent * 10) / 10 : Math.round(percent));
 }
 
-export const ENV_TAGS = ["prod", "dev", "pruebas", "personal"] as const;
+/**
+ * Entornos declarados en el catálogo. El primero presente en los tags es el
+ * que se muestra y el que usan los filtros: un app nunca aparece con un
+ * entorno distinto del que declara su etiqueta visible.
+ */
+export const ENV_TAGS = ["prod", "dev", "local", "pruebas", "personal"] as const;
+export type EnvTag = (typeof ENV_TAGS)[number];
+
+export const ENV_LABELS: Record<EnvTag, string> = {
+  prod: "Producción",
+  dev: "Desarrollo",
+  local: "Local",
+  pruebas: "Pruebas",
+  personal: "Personal",
+};
 
 /** Primer tag de entorno declarado, si existe. */
-export function envOf(app: { tags: string[] }): string | null {
-  return app.tags.find((tag) => (ENV_TAGS as readonly string[]).includes(tag)) ?? null;
+export function envOf(app: { tags: string[] }): EnvTag | null {
+  return (
+    app.tags.find((tag): tag is EnvTag => (ENV_TAGS as readonly string[]).includes(tag)) ?? null
+  );
+}
+
+/** Texto visible del entorno; null si la app no declara ninguno. */
+export function envLabel(tag: EnvTag | null): string | null {
+  return tag ? ENV_LABELS[tag] : null;
+}
+
+function relative(ms: number): string {
+  const seconds = Math.max(0, Math.round(ms / 1000));
+  if (seconds < 60) return `${seconds} s`;
+  const minutes = Math.round(seconds / 60);
+  if (minutes < 60) return `${minutes} min`;
+  return `${Math.round(minutes / 60)} h`;
 }
 
 function timeOf(timestamp: number): string {

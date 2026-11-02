@@ -2,11 +2,11 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>Tambo</title>
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12151C" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#171D1A" />
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF" />
     <link rel="apple-touch-icon" sizes="180x180" href="/icons/icon-180.png" />
     <meta name="apple-mobile-web-app-title" content="Tambo" />
@@ -18,8 +18,8 @@
       html,
       body {
         margin: 0;
-        background: #0b0d12;
-        color: #e8eaf0;
+        background: #101513;
+        color: #edf3ef;
       }
       @media (prefers-color-scheme: light) {
         html,
@@ -42,7 +42,7 @@
           "Segoe UI",
           sans-serif;
         font-size: 14px;
-        color: #8a92a6;
+        color: #87988e;
       }
       #boot svg {
         width: 56px;
@@ -74,14 +74,20 @@
       }
       #boot button {
         font: inherit;
-        color: #e8eaf0;
-        background: #12151c;
-        border: 1px solid #232836;
+        color: #edf3ef;
+        background: #171d1a;
+        border: 1px solid #303d35;
         border-radius: 8px;
         padding: 6px 14px;
         cursor: pointer;
       }
       @media (prefers-color-scheme: light) {
+        #boot {
+          color: #5d6370;
+        }
+        #boot svg g {
+          fill: #0b7a53;
+        }
         #boot button {
           color: #1b1d24;
           background: #ffffff;
@@ -94,16 +100,23 @@
     <div id="root"></div>
     <div id="boot" role="status" aria-live="polite">
       <svg viewBox="0 0 512 512" aria-hidden="true">
-        <rect width="512" height="512" rx="113" fill="#0b0d12" />
-        <path
-          fill="#F5B83D"
-          fill-rule="evenodd"
-          stroke="#F5B83D"
-          stroke-width="18"
-          stroke-linejoin="round"
-          stroke-linecap="round"
-          d="M96 186 L96 156 L126 156 L126 126 L156 126 L156 96 L186 96 L326 96 L356 96 L356 126 L386 126 L386 156 L416 156 L416 186 L416 326 L416 356 L386 356 L386 386 L356 386 L356 416 L326 416 L186 416 L156 416 L156 386 L126 386 L126 356 L96 356 L96 326 Z M256 200 A56 56 0 1 0 256 312 A56 56 0 1 0 256 200 Z"
-        />
+        <g fill="#64D8AE">
+          <path
+            d="M238 96H350C386 96 416 126 416 162V210H368V180C368 164 356 152 340 152H252C236 152 224 140 224 124V110C224 102 230 96 238 96Z"
+          />
+          <path
+            d="M238 96H350C386 96 416 126 416 162V210H368V180C368 164 356 152 340 152H252C236 152 224 140 224 124V110C224 102 230 96 238 96Z"
+            transform="rotate(90 256 256)"
+          />
+          <path
+            d="M238 96H350C386 96 416 126 416 162V210H368V180C368 164 356 152 340 152H252C236 152 224 140 224 124V110C224 102 230 96 238 96Z"
+            transform="rotate(180 256 256)"
+          />
+          <path
+            d="M238 96H350C386 96 416 126 416 162V210H368V180C368 164 356 152 340 152H252C236 152 224 140 224 124V110C224 102 230 96 238 96Z"
+            transform="rotate(270 256 256)"
+          />
+        </g>
       </svg>
       <p>Cargando aplicaciones…</p>
     </div>

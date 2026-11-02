@@ -2,12 +2,12 @@ import { useEffect, useState } from "react";
 import { X, Keyboard } from "lucide-react";
 
 const SHORTCUTS = [
-  { keys: "/", desc: "Buscar apps" },
-  { keys: "Cmd/Ctrl + K", desc: "Buscar apps" },
+  { keys: "/", desc: "Buscar aplicaciones" },
+  { keys: "Cmd/Ctrl + K", desc: "Buscar aplicaciones" },
   { keys: "Esc", desc: "Cerrar panel o limpiar búsqueda" },
   { keys: "e", desc: "Activar/desactivar modo edición" },
   { keys: "t", desc: "Cambiar tema claro/oscuro" },
-  { keys: "1-9", desc: "Abrir app anclada (en orden)" },
+  { keys: "1-9", desc: "Abrir aplicación anclada (en orden)" },
   { keys: "?", desc: "Mostrar esta ayuda" },
 ];
 

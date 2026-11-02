@@ -1,14 +1,12 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Trash2, X } from "lucide-react";
 import {
-  GROUP_COLORS,
   configSchema,
   findApp,
   type AppEntry,
   type Cover,
   type Group,
   type GroupColor,
-  type TamboConfig,
 } from "../schema";
 import { removeApp, removeGroup, uniqueId, upsertApp, upsertGroup } from "../lib/edit";
 import { useStore } from "../store";
@@ -79,11 +77,6 @@ function parseExpect(raw: string): number | [number, number] | null | undefined 
   return null;
 }
 
-function nextColor(config: TamboConfig): GroupColor {
-  const used = new Set(config.groups.map((group) => group.color));
-  return GROUP_COLORS.find((color) => !used.has(color)) ?? "gold";
-}
-
 function fieldErrors(issues: { path: PropertyKey[]; message: string }[]): Record<string, string> {
   const errors: Record<string, string> = {};
   for (const issue of issues) {
@@ -104,7 +97,7 @@ export function EditDrawer() {
   const resolveConflict = useStore((s) => s.resolveConflict);
 
   const [appForm, setAppForm] = useState<AppForm>(EMPTY_APP);
-  const [groupForm, setGroupForm] = useState<GroupForm>({ name: "", color: "gold", icon: "" });
+  const [groupForm, setGroupForm] = useState<GroupForm>({ name: "", color: "moss", icon: "" });
   const [groupId, setGroupId] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -112,7 +105,7 @@ export function EditDrawer() {
   const [initialApp, setInitialApp] = useState<AppForm>(EMPTY_APP);
   const [initialGroup, setInitialGroup] = useState<GroupForm>({
     name: "",
-    color: "gold",
+    color: "moss",
     icon: "",
   });
   const ref = useRef<HTMLElement>(null);
@@ -132,9 +125,9 @@ export function EditDrawer() {
         drawer.groupId && config
           ? config.groups.find((candidate) => candidate.id === drawer.groupId)
           : null;
-      const snapshot = group
+      const snapshot: GroupForm = group
         ? { name: group.name, color: group.color, icon: group.icon ?? "" }
-        : { name: "", color: config ? nextColor(config) : "gold", icon: "" };
+        : { name: "", color: "moss", icon: "" };
       setGroupForm(snapshot);
       setInitialGroup(snapshot);
     }
@@ -336,15 +329,16 @@ export function EditDrawer() {
       <aside
         className="drawer"
         role="dialog"
-        aria-label={isApp ? "Editar app" : "Editar grupo"}
+        aria-modal="true"
+        aria-label={isApp ? "Editar aplicación" : "Editar grupo"}
         ref={ref}
       >
         <header className="drawer-head">
           <h2 className="drawer-title">
             {isApp
               ? isNew
-                ? "Agregar app"
-                : "Editar app"
+                ? "Agregar aplicación"
+                : "Editar aplicación"
               : isNew
                 ? "Agregar grupo"
                 : "Editar grupo"}
@@ -599,23 +593,6 @@ export function EditDrawer() {
                   onChange={(e) => setGroupForm({ ...groupForm, name: e.target.value })}
                 />
                 {errors.name && <span className="field-error">{errors.name}</span>}
-              </div>
-              <div className="field">
-                <label>Color</label>
-                <div className="color-row">
-                  {GROUP_COLORS.map((color) => (
-                    <button
-                      key={color}
-                      type="button"
-                      className="color-dot"
-                      aria-pressed={groupForm.color === color}
-                      aria-label={color}
-                      title={color}
-                      style={{ background: `var(--c-${color})` }}
-                      onClick={() => setGroupForm({ ...groupForm, color })}
-                    />
-                  ))}
-                </div>
               </div>
               <div className="field">
                 <label htmlFor="g-icon">Icono (opcional)</label>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { AppEntry, GroupColor } from "../schema";
+import type { AppEntry } from "../schema";
 import { generateCover } from "../lib/cover";
 import { initialOf } from "../lib/format";
 
@@ -10,15 +10,7 @@ import { initialOf } from "../lib/format";
  * - auto dibuja el patrón determinista con altura contenida: el patrón no
  *   es una captura del producto y no debe dominar la tarjeta.
  */
-export function Cover({
-  app,
-  color,
-  compact = false,
-}: {
-  app: AppEntry;
-  color: GroupColor;
-  compact?: boolean;
-}) {
+export function Cover({ app, compact = false }: { app: AppEntry; compact?: boolean }) {
   const [failed, setFailed] = useState(false);
   const cover = app.cover;
 
@@ -42,7 +34,7 @@ export function Cover({
   return (
     <span
       className={`cover-auto${compact ? " cover-auto-compact" : ""}`}
-      dangerouslySetInnerHTML={{ __html: generateCover({ id: app.id, color, label }) }}
+      dangerouslySetInnerHTML={{ __html: generateCover({ id: app.id, label }) }}
     />
   );
 }

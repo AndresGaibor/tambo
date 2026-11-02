@@ -1,8 +1,9 @@
-import { useState, type CSSProperties } from "react";
-import { MoreHorizontal, Zap } from "lucide-react";
+import { useState } from "react";
+import { MoreHorizontal } from "lucide-react";
 import { useStore } from "../store";
-import { statusText, statusVar } from "../lib/format";
+import { appStatus } from "../lib/status";
 import { AppIdentity } from "./AppIdentity";
+import { StatusMark } from "./StatusMark";
 import type { MenuPoint } from "./AppCard";
 import type { AppEntry } from "../schema";
 
@@ -30,34 +31,25 @@ export function PinnedRow({
       <span className="pinned-label">Anclados</span>
       <div className="pinned-row">
         {pinned.map(({ app, group }) => {
-          const entry = health[app.id];
+          const status = appStatus(app, health[app.id], services[app.id]);
           return (
             <span key={app.id} className="pinned-item">
               <a
                 className="pinned-card"
-                style={{ "--g": `var(--c-${group.color})` } as CSSProperties}
                 href={app.url}
                 target={openIn === "newTab" ? "_blank" : undefined}
                 rel="noopener"
-                title={`${app.name} — ${group.name}`}
+                title={`${app.name} — ${group.name}. ${status.detail}`}
               >
-                <AppIdentity app={app} color={group.color} size={22} radius={6} />
+                <AppIdentity app={app} size={32} radius={8} />
                 <span className="pinned-text">
                   <span className="pinned-name">{app.name}</span>
                   <span className="pinned-group">{group.name}</span>
-                  {services[app.id]?.sablier && !services[app.id]?.sablier?.sessionActive && (
-                    <span className="pinned-sablier" title="Dormida a cero por Sablier">
-                      <Zap size={10} strokeWidth={1.75} aria-hidden="true" /> Dormida
-                    </span>
-                  )}
                 </span>
-                <span
-                  className="dot"
-                  role="img"
-                  aria-label={statusText(entry)}
-                  title={statusText(entry)}
-                  style={{ "--status": statusVar(entry) } as CSSProperties}
-                />
+                <span className="pinned-status" data-tone={status.key} title={status.detail}>
+                  <StatusMark status={status.key} size={12} />
+                  {status.label}
+                </span>
               </a>
               <button
                 type="button"

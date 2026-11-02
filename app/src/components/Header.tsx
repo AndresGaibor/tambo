@@ -20,13 +20,24 @@ import {
   Minimize2,
   Maximize2,
   Users,
+  HelpCircle,
+  RefreshCw,
 } from "lucide-react";
 import { Logo } from "./Logo";
 import { ConfigIO } from "./ConfigIO";
 import { sablierInstances, sablierWord, useStore, type ViewMode } from "../store";
 import { flattenApps } from "../schema";
 import { filterGroups, firstMatch } from "../lib/search";
-import { agoOf, clockOf, fmtBytes, fmtCpu, openApp } from "../lib/format";
+import {
+  agoOf,
+  appCountLabel,
+  clockOf,
+  countLabel,
+  fmtBytes,
+  fmtCpu,
+  openApp,
+} from "../lib/format";
+import { statusBreakdown, statusCounts } from "../lib/status";
 
 function SearchBar() {
   const query = useStore((s) => s.query);
@@ -39,7 +50,7 @@ function SearchBar() {
   );
 
   return (
-    <div className="search">
+    <div className="search" id="portal-search">
       <span className="search-icon">
         <Search size={16} strokeWidth={1.75} />
       </span>
@@ -100,7 +111,7 @@ function ThemeButton() {
       ) : (
         <Sun size={16} strokeWidth={1.75} />
       )}
-      <span className="btn-text">Tema: {label}</span>
+      <span className="btn-text">{label}</span>
     </button>
   );
 }
@@ -159,7 +170,7 @@ function ViewButton() {
         ) : (
           <Rows3 size={16} strokeWidth={1.75} />
         )}
-        <span className="btn-text">Vista</span>
+        <span className="btn-text">{view === "compact" ? "Compacta" : "Portadas"}</span>
         <ChevronDown size={14} strokeWidth={1.75} className="chevron" />
       </button>
       {open && (
@@ -235,7 +246,7 @@ function MachinePanel({
     };
   }, [onClose, anchorRef]);
 
-  // Comprobación periódica de Sablier: si no responde, las apps no escalarán
+  // Comprobación periódica de Sablier: si no responde, las aplicaciones no escalarán
   // a cero automáticamente y hay que avisar.
   useEffect(() => {
     let cancelled = false;
@@ -261,12 +272,12 @@ function MachinePanel({
   const unidades = Object.values(services).filter((entry) => entry.memoryBytes != null);
   const compartidas = unidades.filter((entry) => (entry.shared ?? 1) > 1).length;
 
-  // Instancias que Sablier gestiona: unas están en sesión y otras dormidas
+  // Instancias que Sablier gestiona: unas están en sesión y otras suspendidas
   // a cero tras los 30 min sin tráfico.
   const sablier = sablierInstances(services);
-  const sablierActivas = sablier.filter((entry) => entry.state.sessionActive).length;
-  const sablierDormidas = sablier.length - sablierActivas;
-  // RAM que Sablier mantiene liberada al tener dormidas las instancias.
+  const sablierEnSesion = sablier.filter((entry) => entry.state.sessionActive).length;
+  const sablierSinSesion = sablier.length - sablierEnSesion;
+  // RAM que Sablier mantiene liberada al tener suspendidas las instancias.
   const sablierFreedBytes = sablier
     .filter((entry) => !entry.state.sessionActive)
     .reduce((sum, entry) => {
@@ -274,7 +285,7 @@ function MachinePanel({
       return sum + (svc?.memoryBytes ?? 0);
     }, 0);
 
-  // Historial: minutos-app dormidos en los últimos puntos disponibles.
+  // Historial: minutos-app suspendidos en los últimos puntos disponibles.
   const historyPoints = history.slice(-60);
   const sleepingMinutes = Math.round(
     historyPoints.reduce((sum, point) => {
@@ -392,7 +403,7 @@ function MachinePanel({
         <div className="server-pop-header-content">
           <Activity size={18} strokeWidth={1.75} className="server-pop-icon" />
           <div>
-            <p className="server-pop-title">Servidor OCI</p>
+            <p className="server-pop-title">Recursos del servidor</p>
             <p className="server-pop-subtitle">
               VM oci · {machine?.cores ?? 4} núcleos · {fmtBytes(machine?.memoryTotalBytes ?? 0)}{" "}
               totales
@@ -426,7 +437,7 @@ function MachinePanel({
           {sablierOk === false && (
             <div className="server-pop-banner" role="alert">
               <AlertTriangle size={14} strokeWidth={1.75} />
-              Sablier no responde: las apps no escalarán a cero automáticamente.
+              Sablier no responde: las aplicaciones no escalarán a cero automáticamente.
             </div>
           )}
           <div className="server-pop-metrics">
@@ -446,15 +457,9 @@ function MachinePanel({
               </div>
               <div className="metric-sparkline">
                 <svg width="120" height="30" viewBox="0 0 120 30" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="cpuGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={cpuColor} stopOpacity="0.3" />
-                      <stop offset="100%" stopColor={cpuColor} stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
                   {cpuPath && (
                     <>
-                      <path d={`${cpuPath} L 118 28 L 2 28 Z`} fill="url(#cpuGradient)" />
+                      <path d={`${cpuPath} L 118 28 L 2 28 Z`} fill={cpuColor} fillOpacity="0.16" />
                       <path
                         d={cpuPath}
                         stroke={cpuColor}
@@ -499,15 +504,9 @@ function MachinePanel({
               </div>
               <div className="metric-sparkline">
                 <svg width="120" height="30" viewBox="0 0 120 30" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="ramGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={ramColor} stopOpacity="0.3" />
-                      <stop offset="100%" stopColor={ramColor} stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
                   {ramPath && (
                     <>
-                      <path d={`${ramPath} L 118 28 L 2 28 Z`} fill="url(#ramGradient)" />
+                      <path d={`${ramPath} L 118 28 L 2 28 Z`} fill={ramColor} fillOpacity="0.16" />
                       <path
                         d={ramPath}
                         stroke={ramColor}
@@ -552,15 +551,13 @@ function MachinePanel({
               </div>
               <div className="metric-sparkline">
                 <svg width="120" height="30" viewBox="0 0 120 30" aria-hidden="true">
-                  <defs>
-                    <linearGradient id="loadGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor={loadColor} stopOpacity="0.3" />
-                      <stop offset="100%" stopColor={loadColor} stopOpacity="0" />
-                    </linearGradient>
-                  </defs>
                   {loadPath && (
                     <>
-                      <path d={`${loadPath} L 118 28 L 2 28 Z`} fill="url(#loadGradient)" />
+                      <path
+                        d={`${loadPath} L 118 28 L 2 28 Z`}
+                        fill={loadColor}
+                        fillOpacity="0.16"
+                      />
                       <path
                         d={loadPath}
                         stroke={loadColor}
@@ -629,7 +626,7 @@ function MachinePanel({
               <details className="server-pop-services" open={expandedServices}>
                 <summary onClick={() => setExpandedServices(!expandedServices)}>
                   <span>
-                    Sablier · {sablierDormidas} dormidas / {sablierActivas} activas
+                    Sablier · {sablierSinSesion} sin sesión / {sablierEnSesion} en sesión
                   </span>
                   <span className="chevron">
                     {expandedServices ? <Minimize2 size={12} /> : <Maximize2 size={12} />}
@@ -651,15 +648,16 @@ function MachinePanel({
                     </li>
                   ))}
                 </ul>
-                {sablierDormidas > 0 && sablierFreedBytes > 0 && (
+                {sablierSinSesion > 0 && sablierFreedBytes > 0 && (
                   <p className="server-pop-note">
-                    Sablier mantiene dormidas {sablierDormidas} apps, liberando ~
+                    Sablier mantiene {sablierSinSesion} aplicaciones sin sesión, liberando ~
                     {fmtBytes(sablierFreedBytes)}.
                   </p>
                 )}
                 {sleepingMinutes > 0 && (
                   <p className="server-pop-note">
-                    Últimos 15 min: ~{sleepingMinutes} min-app dormidos (ahorro de RAM).
+                    Últimos 15 min: ~{sleepingMinutes} minutos de aplicación suspendidos (ahorro de
+                    RAM).
                   </p>
                 )}
                 <p className="server-pop-note">
@@ -684,8 +682,8 @@ function MachinePanel({
             {compartidas > 0 && (
               <p className="server-pop-note warning">
                 <AlertTriangle size={13} strokeWidth={1.75} />
-                {compartidas} unidad(es) sirven a varias apps: su memoria y CPU son del conjunto y
-                no se atribuyen a cada app individual.
+                {compartidas} unidad(es) sirven a varias aplicaciones: su memoria y CPU son del
+                conjunto y no se atribuyen a cada aplicación individual.
               </p>
             )}
             {Object.keys(services).length > 0 && (
@@ -725,7 +723,7 @@ function MachinePanel({
                             <details className="shared-unit-breakdown">
                               <summary>
                                 <Users size={11} strokeWidth={1.5} />
-                                Desglose estimado ({entry.shared} apps)
+                                Desglose estimado ({entry.shared} aplicaciones)
                               </summary>
                               <dl className="breakdown-grid">
                                 <dt>Total</dt>
@@ -733,7 +731,7 @@ function MachinePanel({
                                   <span>{fmtBytes(mem)}</span>
                                   <span>{cpu > 0 ? fmtCpu(cpu) + "%" : "—"}</span>
                                 </dd>
-                                <dt>Por app (estimado)</dt>
+                                <dt>Por aplicación (estimado)</dt>
                                 <dd>
                                   <span>{fmtBytes(Math.round(mem / (entry.shared || 1)))} c/u</span>
                                   <span>
@@ -773,10 +771,11 @@ function MachineButton() {
         aria-expanded={open}
         aria-haspopup="dialog"
         onClick={() => setOpen((value) => !value)}
-        title="Recursos del servidor OCI"
+        title="Recursos del servidor: CPU, RAM y unidades"
+        aria-label="Recursos del servidor"
       >
         <Server size={16} strokeWidth={1.75} />
-        <span className="btn-text">Servidor OCI</span>
+        <span className="btn-text">Recursos</span>
       </button>
       {open && <MachinePanel onClose={() => setOpen(false)} anchorRef={anchorRef} />}
     </>
@@ -786,13 +785,40 @@ function MachineButton() {
 function GlobalStatus() {
   const config = useStore((s) => s.config);
   const health = useStore((s) => s.health);
+  const services = useStore((s) => s.services);
   const online = useStore((s) => s.online);
   const stale = useStore((s) => s.healthStale);
   const loadHealth = useStore((s) => s.loadHealth);
+  const checkServices = useStore((s) => s.checkServices);
   const healthUpdatedAt = useStore((s) => s.healthUpdatedAt);
+  const [refreshing, setRefreshing] = useState(false);
+  const [, setTick] = useState(0);
+
+  // «Actualizado hace…» debe envejecer sin esperar a la siguiente consulta.
+  useEffect(() => {
+    const timer = window.setInterval(() => setTick((value) => value + 1), 30_000);
+    return () => window.clearInterval(timer);
+  }, []);
+
   if (!config) return null;
-  const total = flattenApps(config).length;
-  const up = Object.values(health).filter((entry) => entry.status === "up").length;
+  const apps = flattenApps(config);
+  const total = apps.length;
+  const counts = statusCounts(apps, health, services);
+  const hasHealth = Object.keys(health).length > 0;
+  const summary = hasHealth
+    ? `${countLabel(counts.available, "disponible", "disponibles")} de ${appCountLabel(total)}`
+    : "Estados sin comprobar";
+  const breakdown = statusBreakdown(counts);
+  const refresh = async () => {
+    if (refreshing) return;
+    setRefreshing(true);
+    try {
+      await checkServices();
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
   return (
     <>
       {!online && <span className="badge-offline">Sin conexión</span>}
@@ -801,19 +827,39 @@ function GlobalStatus() {
           type="button"
           className="badge-stale"
           onClick={() => void loadHealth()}
-          title={`Última comprobación: ${clockOf(healthUpdatedAt)}. Reintentar`}
+          title={`Última lectura: ${clockOf(healthUpdatedAt)}. Vuelve a leer el estado del servidor; no inicia una comprobación.`}
         >
-          Datos desactualizados · Reintentar
+          Datos desactualizados · Actualizar vista
         </button>
       )}
-      <span className="global-status" title="Apps activas sobre el total">
-        <span className="global-status-long">
-          {up} de {total} activas
-        </span>
+      <span
+        className="global-status"
+        title={hasHealth ? `Resumen de estados: ${breakdown}` : summary}
+      >
+        <span className="global-status-long">{summary}</span>
         <span className="global-status-short">
-          {up}/{total}
+          {counts.available}/{total}
         </span>
       </span>
+      {healthUpdatedAt > 0 && (
+        <span
+          className="global-checked"
+          title="Momento en que la interfaz leyó el último estado del servidor. Actualizar la vista no inicia comprobaciones."
+        >
+          Vista {agoOf(healthUpdatedAt)}
+        </span>
+      )}
+      <button
+        type="button"
+        className="btn btn-ghost global-refresh"
+        aria-label={refreshing ? "Comprobando servicios" : "Comprobar servicios"}
+        title="Pide al servidor que compruebe las URLs de las aplicaciones y después actualiza la vista"
+        onClick={() => void refresh()}
+        disabled={refreshing}
+      >
+        <RefreshCw size={14} strokeWidth={1.75} className={refreshing ? "spin" : undefined} />
+        <span className="btn-text">{refreshing ? "Comprobando…" : "Comprobar servicios"}</span>
+      </button>
     </>
   );
 }
@@ -826,16 +872,30 @@ export function Header() {
   const undo = useStore((s) => s.undo);
   const [searchOpen, setSearchOpen] = useState(false);
 
+  useEffect(() => {
+    if (!searchOpen) return;
+    const frame = requestAnimationFrame(() => {
+      document.querySelector<HTMLInputElement>("[data-search-input]")?.focus();
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [searchOpen]);
+
   return (
     <header className="header" data-search-open={searchOpen ? "true" : "false"}>
       <div className="header-left">
         <button
           type="button"
           className="btn btn-icon btn-ghost search-mobile-btn"
-          aria-label="Buscar"
+          aria-label={searchOpen ? "Cerrar búsqueda" : "Buscar"}
+          aria-expanded={searchOpen}
+          aria-controls="portal-search"
           onClick={() => setSearchOpen((open) => !open)}
         >
-          <Search size={16} strokeWidth={1.75} />
+          {searchOpen ? (
+            <X size={16} strokeWidth={1.75} />
+          ) : (
+            <Search size={16} strokeWidth={1.75} />
+          )}
         </button>
         <span className="brand">
           <Logo />
@@ -852,23 +912,25 @@ export function Header() {
         <ThemeButton />
         <button
           type="button"
-          className="btn btn-icon btn-ghost"
-          aria-label="Atajos de teclado"
-          title="Atajos de teclado (?)"
+          className="btn btn-ghost theme-btn"
+          aria-label="Ayuda"
+          title="Ayuda y atajos de teclado"
           onClick={() =>
             window.dispatchEvent(new KeyboardEvent("keydown", { key: "?", bubbles: true }))
           }
         >
-          <span style={{ fontFamily: "var(--font-mono)", fontSize: 13 }}>?</span>
+          <HelpCircle size={16} strokeWidth={1.75} />
+          <span className="btn-text">Ayuda</span>
         </button>
         <button
           type="button"
-          className={`btn btn-ghost theme-btn${editing ? " is-editing" : ""}`}
+          className={`btn btn-ghost edit-btn${editing ? " is-editing" : ""}`}
+          aria-label={editing ? "Terminar edición" : "Editar accesos"}
           aria-pressed={editing}
           onClick={() => setEditing(!editing)}
         >
           <Pencil size={15} strokeWidth={1.75} />
-          <span className="btn-text">{editing ? "Terminar edición" : "Editar"}</span>
+          <span className="btn-text">{editing ? "Terminar edición" : "Editar accesos"}</span>
         </button>
         {editing && saveStatus !== "idle" && (
           <span

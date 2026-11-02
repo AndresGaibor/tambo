@@ -3,32 +3,50 @@
  * El tema oscuro vive en :root; el claro en :root[data-theme="light"] y,
  * cuando el ajuste es "system" (sin data-theme), en el bloque
  * prefers-color-scheme al final.
+ *
+ * La marca es jade; los estados tienen tokens propios para no confundir
+ * disponibilidad con selección.
  */
 
 :root {
-  --bg: #0b0d12;
-  --surface: #12151c;
-  --surface-2: #181c25;
-  --border: #232836;
-  --text: #e8eaf0;
-  --text-muted: #8a92a6;
-  --accent: #f5b83d;
-  --accent-text: #f5b83d;
-  --accent-fg: #1a1306;
+  --bg: #101513;
+  --surface: #171d1a;
+  --surface-hover: #202923;
+  --surface-raised: #242e28;
 
-  --ok: #34d399;
-  --warn: #fbbf24;
-  --down: #f87171;
-  --unknown: #64748b;
+  --text-primary: #edf3ef;
+  --text-secondary: #a6b4ac;
+  --text-muted: #87988e;
 
-  --c-ember: #f97316;
-  --c-gold: #f5b83d;
-  --c-moss: #84cc16;
-  --c-teal: #2dd4bf;
-  --c-sky: #38bdf8;
-  --c-indigo: #818cf8;
-  --c-violet: #c084fc;
-  --c-rose: #fb7185;
+  --border: #303d35;
+  --control-border: #60776a;
+
+  --accent: #64d8ae;
+  --accent-hover: #80e4c0;
+  --accent-active: #48c497;
+  --on-accent: #10241b;
+
+  --selection-bg: #203c30;
+  --selection-text: #95e8c6;
+  --selection-border: #64d8ae;
+
+  --focus: #a5f3d3;
+  --brand-jade: #64d8ae;
+
+  --status-available: #a3cf78;
+  --status-unresponsive: #ff8b8b;
+  --status-suspended: #adb7c2;
+  --status-unchecked: #b6ada0;
+
+  /* Alias usados por los componentes existentes. */
+  --text: var(--text-primary);
+  --surface-2: var(--surface-hover);
+  --accent-text: var(--accent);
+  --accent-fg: var(--on-accent);
+  --ok: var(--status-available);
+  --down: var(--status-unresponsive);
+  --unknown: var(--status-suspended);
+  --warn: var(--status-unchecked);
 
   --font-ui: "Inter Variable", system-ui, -apple-system, sans-serif;
   --font-display: "Space Grotesk Variable", "Inter Variable", sans-serif;
@@ -47,27 +65,41 @@
 :root[data-theme="light"] {
   --bg: #f7f5f0;
   --surface: #ffffff;
-  --surface-2: #f0ede5;
-  --border: #e4e0d6;
-  --text: #1b1d24;
+  --surface-hover: #f0ede5;
+  --surface-raised: #fbfaf6;
+
+  --text-primary: #1b1d24;
+  --text-secondary: #3f4742;
   --text-muted: #5d6370;
-  --accent: #e0a020;
-  --accent-text: #8a5a00;
-  --accent-fg: #1b1d24;
 
-  --ok: #0b7a53;
-  --warn: #975a16;
-  --down: #b42318;
-  --unknown: #6b7280;
+  --border: #e4e0d6;
+  --control-border: #7f8b84;
 
-  --c-ember: #d9560b;
-  --c-gold: #b87a00;
-  --c-moss: #5e9a0c;
-  --c-teal: #0d9488;
-  --c-sky: #0a7bb8;
-  --c-indigo: #5b5bd6;
-  --c-violet: #8e4ec6;
-  --c-rose: #d6336c;
+  --accent: #0b7a53;
+  --accent-hover: #0a6847;
+  --accent-active: #085638;
+  --on-accent: #ffffff;
+
+  --selection-bg: #d9f2e7;
+  --selection-text: #0b5c40;
+  --selection-border: #0b7a53;
+
+  --focus: #0b6b4e;
+  --brand-jade: #0b7a53;
+
+  --status-available: #497429;
+  --status-unresponsive: #b42318;
+  --status-suspended: #5d6370;
+  --status-unchecked: #736348;
+
+  --text: var(--text-primary);
+  --surface-2: var(--surface-hover);
+  --accent-text: var(--accent);
+  --accent-fg: var(--on-accent);
+  --ok: var(--status-available);
+  --down: var(--status-unresponsive);
+  --unknown: var(--status-suspended);
+  --warn: var(--status-unchecked);
 
   --shadow-card: 0 1px 2px rgba(27, 29, 36, 0.06), 0 8px 24px rgba(27, 29, 36, 0.08);
 
@@ -78,27 +110,41 @@
   :root:not([data-theme="dark"]):not([data-theme="light"]) {
     --bg: #f7f5f0;
     --surface: #ffffff;
-    --surface-2: #f0ede5;
-    --border: #e4e0d6;
-    --text: #1b1d24;
+    --surface-hover: #f0ede5;
+    --surface-raised: #fbfaf6;
+
+    --text-primary: #1b1d24;
+    --text-secondary: #3f4742;
     --text-muted: #5d6370;
-    --accent: #e0a020;
-    --accent-text: #8a5a00;
-    --accent-fg: #1b1d24;
 
-    --ok: #0b7a53;
-    --warn: #975a16;
-    --down: #b42318;
-    --unknown: #6b7280;
+    --border: #e4e0d6;
+    --control-border: #7f8b84;
 
-    --c-ember: #d9560b;
-    --c-gold: #b87a00;
-    --c-moss: #5e9a0c;
-    --c-teal: #0d9488;
-    --c-sky: #0a7bb8;
-    --c-indigo: #5b5bd6;
-    --c-violet: #8e4ec6;
-    --c-rose: #d6336c;
+    --accent: #0b7a53;
+    --accent-hover: #0a6847;
+    --accent-active: #085638;
+    --on-accent: #ffffff;
+
+    --selection-bg: #d9f2e7;
+    --selection-text: #0b5c40;
+    --selection-border: #0b7a53;
+
+    --focus: #0b6b4e;
+    --brand-jade: #0b7a53;
+
+    --status-available: #497429;
+    --status-unresponsive: #b42318;
+    --status-suspended: #5d6370;
+    --status-unchecked: #736348;
+
+    --text: var(--text-primary);
+    --surface-2: var(--surface-hover);
+    --accent-text: var(--accent);
+    --accent-fg: var(--on-accent);
+    --ok: var(--status-available);
+    --down: var(--status-unresponsive);
+    --unknown: var(--status-suspended);
+    --warn: var(--status-unchecked);
 
     --shadow-card: 0 1px 2px rgba(27, 29, 36, 0.06), 0 8px 24px rgba(27, 29, 36, 0.08);
 

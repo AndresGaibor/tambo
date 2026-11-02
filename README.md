@@ -10,12 +10,35 @@ sus propias direcciones. El portal no las aloja ni reemplaza.
 ## Qué puedes hacer
 
 - Organizar enlaces por proyecto, fijar favoritos y buscarlos por nombre o tag.
+- Filtrar por entorno y por estado; se combinan entre sí y con la búsqueda.
 - Ver estados de salud y elegir entre tarjetas compactas o portadas.
 - Editar el catálogo desde la interfaz o directamente en JSON; también puedes
   importar y exportar una copia.
 - Instalar el portal como PWA en navegadores compatibles.
 - Opcionalmente, controlar servicios `systemd --user` y consultar recursos del
   servidor donde corre Tambo.
+
+### Filtros y estados
+
+Los filtros **Entorno** (Todos, Producción, Desarrollo, Local) y **Estado**
+(Todos, Disponible, Sin respuesta, Suspendida, Sin comprobar) se combinan con
+AND entre sí y con la búsqueda. El entorno visible es el primer tag de entorno
+de la app (`prod`, `dev`, `local`, `pruebas` o `personal`), y el filtro usa ese
+mismo valor. Las apps sin ninguno de esos tags muestran «Sin entorno» y solo
+aparecen en «Todos»; las cuatro apps de Facturador declaran `local`, por eso se
+cuentan en **Local**.
+
+Las cantidades de cada opción indican cuántas apps quedarían al elegirla,
+manteniendo fijas la búsqueda y la otra dimensión; «Todos» cuenta las apps que
+cumplen la restricción opuesta. Los estados no se inventan: *Disponible* es una
+comprobación correcta, *Sin respuesta* un fallo del chequeo, *Suspendida* una
+unidad o sesión detenida realmente y *Sin comprobar* la ausencia de resultado o
+de comprobación configurada.
+
+«Vista hace…» indica solo cuándo la interfaz leyó el último estado del servidor.
+**Comprobar servicios** pide al servidor que vuelva a comprobar las URLs y, al
+terminar, actualiza la vista. El aviso «Datos desactualizados · Actualizar
+vista» solo relee el estado; no inicia comprobaciones.
 
 ## Cómo funciona
 
@@ -128,8 +151,8 @@ objeto de la app:
 El servidor debe ejecutarse bajo el mismo usuario que posee esa unidad. Tambo
 puede encenderla o detenerla desde la interfaz y, en Linux con cgroups v2,
 mostrar su uso de CPU y memoria. Si usas Sablier, también puede solicitar el
-despertar de una app dormida y mostrar su sesión. Deja estas opciones fuera del
-catálogo si no necesitas controlar procesos del servidor.
+despertar de una aplicación suspendida y mostrar su sesión. Deja estas
+opciones fuera del catálogo si no necesitas controlar procesos del servidor.
 
 ## Detalles técnicos
 

@@ -33,8 +33,8 @@ export function EmptyState() {
     <div className="empty">
       <Logo size={64} />
       <p>
-        Aún no hay apps. Agrega la primera o edita <code>data/apps.json</code> a mano; la página se
-        actualiza sola al guardar.
+        Aún no hay aplicaciones. Agrega la primera o edita <code>data/apps.json</code> a mano; la
+        página se actualiza sola al guardar.
       </p>
       <button
         type="button"
@@ -44,7 +44,7 @@ export function EmptyState() {
           openDrawer({ mode: "group", groupId: null });
         }}
       >
-        <Plus size={15} strokeWidth={1.75} /> Agregar la primera app
+        <Plus size={15} strokeWidth={1.75} /> Agregar la primera aplicación
       </button>
       <pre>{EXAMPLE}</pre>
     </div>

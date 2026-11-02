@@ -54,8 +54,9 @@ export const appSchema = z.strictObject({
   health: healthSchema.optional(),
   // Unidad systemd de usuario que enciende esta app desde el portal.
   service: unitName.optional(),
-  // Icono estable de la app: "lucide:<nombre>" o un emoji. La identidad
-  // visual prioriza cover svg/image, luego este icono, luego la inicial.
+  // Icono estable de la app: "lucide:<nombre>", "tambo:<glifo>" o un emoji.
+  // La identidad visual usa este icono y, si falta, la inicial. La portada es
+  // una propiedad independiente para la vista de portadas.
   icon: z.string().max(64).optional(),
   // Duración de la sesión de Sablier para esta app, en minutos. Si no se
   // indica, Sablier usa 30 min por defecto.

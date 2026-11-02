@@ -14,22 +14,18 @@
       "apps": [
         {
           "id": "elcaliz-storybook",
-          "name": "Storybook",
-          "description": "Catálogo de componentes y vistas del ERP",
+          "name": "Catálogo",
+          "description": "Catálogo de componentes y vistas del ERP (Ladle)",
           "url": "https://oracle.tail4a8b59.ts.net:6006",
           "tags": [
             "dev"
           ],
           "pinned": false,
-          "cover": {
-            "kind": "svg",
-            "src": "covers/storybook.svg"
-          },
           "health": {
             "url": "http://127.0.0.1:6007"
           },
           "service": "elcaliz-storybook.service",
-          "icon": "brand:storybook.svg"
+          "icon": "lucide:book-open"
         },
         {
           "id": "elcaliz-admin",
@@ -233,6 +229,54 @@
             "url": "http://127.0.0.1:8090/readyz"
           },
           "icon": "tambo:openapi"
+        }
+      ]
+    },
+    {
+      "id": "tanda",
+      "name": "Tanda",
+      "color": "sky",
+      "icon": "lucide:washing-machine",
+      "apps": [
+        {
+          "id": "tanda-catalogo",
+          "name": "Catálogo Tanda",
+          "description": "Sistema de diseño: fundamentos, componentes, pantallas e interacciones",
+          "url": "https://oracle.tail4a8b59.ts.net:61000",
+          "tags": [
+            "dev",
+            "diseno"
+          ],
+          "pinned": false,
+          "health": {
+            "url": "http://127.0.0.1:61002"
+          },
+          "service": "tanda-catalogo.service",
+          "icon": "lucide:book-open"
+        }
+      ]
+    },
+    {
+      "id": "optimus-thy",
+      "name": "OPTIMUS-THY",
+      "color": "rose",
+      "icon": "lucide:microscope",
+      "apps": [
+        {
+          "id": "optimus-thy-dev",
+          "name": "Desarrollo (HMR)",
+          "description": "Vite con recarga en caliente y API FastAPI; escala a cero sin uso",
+          "url": "https://oracle.tail4a8b59.ts.net:15177",
+          "tags": [
+            "dev",
+            "tesis"
+          ],
+          "pinned": false,
+          "health": {
+            "url": "http://127.0.0.1:5175"
+          },
+          "service": "optimus-thy-dev.service",
+          "icon": "lucide:activity"
         }
       ]
     }

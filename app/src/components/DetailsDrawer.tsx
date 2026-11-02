@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState, useMemo } from "react";
 import { Copy, Loader2, Power, X, HardDrive, Cpu, Users, Calculator, Zap } from "lucide-react";
-import type { CSSProperties } from "react";
 import { findApp } from "../schema";
 import { sablierRemainingMs, sablierWord, useStore } from "../store";
-import { clockOf, fmtBytes, fmtCpu, statusText, statusVar } from "../lib/format";
+import { clockOf, fmtBytes, fmtCpu } from "../lib/format";
+import { appStatus } from "../lib/status";
 import { AppIdentity } from "./AppIdentity";
+import { StatusMark } from "./StatusMark";
 
 /**
  * Panel de detalles técnicos: URL completa, unidad systemd, recursos y
@@ -16,7 +17,6 @@ export function DetailsDrawer() {
   const config = useStore((s) => s.config);
   const health = useStore((s) => s.health);
   const services = useStore((s) => s.services);
-  const healthUpdatedAt = useStore((s) => s.healthUpdatedAt);
   const close = useStore((s) => s.openDetails);
   const powerAction = useStore((s) => s.powerAction);
   const closeDrawer = useStore((s) => s.closeDrawer);
@@ -65,14 +65,30 @@ export function DetailsDrawer() {
   const { app, group } = found;
   const entry = health[app.id];
   const service = services[app.id];
+  const status = appStatus(app, entry, service, now);
   const hasOwnMetrics = !!service && service.memoryBytes != null && !service.shared;
   const sablier = service?.sablier;
 
   const onPower = async () => {
     if (powering) return;
+    const action = service?.state === "active" ? "stop" : "start";
+    if (action === "stop" && service?.shared && service.shared > 1) {
+      const otherApps =
+        config?.groups
+          .flatMap((entry) => entry.apps)
+          .filter((entry) => entry.id !== app.id && entry.service === app.service)
+          .map((entry) => entry.name)
+          .join(", ") || `${service.shared - 1} aplicaciones más`;
+      if (
+        !window.confirm(
+          `Suspender «${app.name}» también detendrá ${otherApps}, porque comparten el mismo servicio. ¿Continuar?`,
+        )
+      ) {
+        return;
+      }
+    }
     setPowering(true);
     setPowerError(false);
-    const action = service?.state === "active" ? "stop" : "start";
     try {
       await powerAction(app.id, action);
       if (action === "start") {
@@ -91,12 +107,11 @@ export function DetailsDrawer() {
     }
   };
 
-  // Tick para la cuenta regresiva de la sesión de Sablier.
+  // La vigencia y la sesión de Sablier envejecen mientras el panel está abierto.
   useEffect(() => {
-    if (!sablier?.sessionActive) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 5_000);
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => window.clearInterval(timer);
-  }, [sablier?.sessionActive, sablier?.expiresAt]);
+  }, []);
 
   const copy = async () => {
     try {
@@ -140,6 +155,7 @@ export function DetailsDrawer() {
       <aside
         className="drawer"
         role="dialog"
+        aria-modal="true"
         aria-label={`Detalles de ${app.name}`}
         tabIndex={-1}
         ref={ref}
@@ -161,7 +177,7 @@ export function DetailsDrawer() {
         }}
       >
         <header className="drawer-head">
-          <AppIdentity app={app} color={group.color} size={32} radius={8} />
+          <AppIdentity app={app} size={40} radius={10} />
           <h2 className="drawer-title">{app.name}</h2>
           <button
             type="button"
@@ -176,15 +192,11 @@ export function DetailsDrawer() {
           </button>
         </header>
         <div className="drawer-body">
-          <p className="details-status">
-            <span
-              className="dot"
-              style={{ "--status": statusVar(entry) } as CSSProperties}
-              aria-hidden="true"
-            />
-            {statusText(entry)}
+          <p className="details-status" data-tone={status.key}>
+            <StatusMark status={status.key} size={16} />
+            {status.label}
           </p>
-          <p className="details-note">Última comprobación: {clockOf(healthUpdatedAt)}.</p>
+          <p className="details-note">{status.detail}</p>
 
           <div className="field">
             <label htmlFor="d-url">URL</label>
@@ -280,7 +292,7 @@ export function DetailsDrawer() {
               <p className="details-value details-muted">
                 {sablier.sessionActive
                   ? "La instancia está en sesión: Sablier la detiene y la devuelve a cero cuando la sesión termina."
-                  : "Está dormida a cero. Al abrir la app, Sablier la despierta y abre una sesión nueva de 30 min."}
+                  : "Está suspendida a cero. Al abrir la aplicación, Sablier la despierta y abre una sesión nueva de 30 min."}
               </p>
               {powerError && (
                 <p className="details-value" style={{ color: "var(--down)" }}>
@@ -384,17 +396,17 @@ export function DetailsDrawer() {
               {powering ? (
                 <>
                   <Loader2 size={15} strokeWidth={1.75} className="spin" />
-                  Despertando…
+                  {service?.state === "active" ? "Suspendiendo…" : "Reanudando…"}
                 </>
               ) : (
                 <>
                   <Power size={15} strokeWidth={1.75} />
-                  {service?.state === "active" ? "Apagar" : "Encender"}
+                  {service?.state === "active" ? "Suspender servicio" : "Reanudar servicio"}
                 </>
               )}
               {powerError && (
                 <span className="card-error" role="alert">
-                  No se pudo despertar
+                  {service?.state === "active" ? "No se pudo suspender" : "No se pudo reanudar"}
                 </span>
               )}
             </button>
