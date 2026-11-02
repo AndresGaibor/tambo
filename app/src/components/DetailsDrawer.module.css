@@ -1,0 +1,210 @@
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--font-size-base);
+  font-weight: 600;
+  margin: 0;
+}
+
+.status[data-tone="available"] {
+  color: var(--status-available);
+}
+
+.status[data-tone="unresponsive"] {
+  color: var(--status-unresponsive);
+}
+
+.status[data-tone="suspended"] {
+  color: var(--status-suspended);
+}
+
+.status[data-tone="unchecked"] {
+  color: var(--status-unchecked);
+}
+
+.note {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  margin: -8px 0 0;
+}
+
+.row {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.row input {
+  flex: 1;
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+}
+
+.value {
+  margin: 0;
+  font-size: var(--font-size-md);
+}
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.sablierState {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-md);
+}
+
+.sablierState[data-tone="on"] {
+  color: var(--status-available);
+}
+
+.sablierState[data-tone="off"] {
+  color: var(--text-muted);
+}
+
+.sablierState svg {
+  flex: none;
+}
+
+.resourceRow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--font-size-sm);
+}
+
+.resourceRow svg {
+  color: var(--text-secondary);
+  flex: none;
+}
+
+.resourceHint {
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-xs);
+}
+
+.sharedBreakdown {
+  margin-top: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-field);
+  background: var(--surface);
+}
+
+.sharedBreakdown summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-5);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--text-primary);
+  cursor: pointer;
+  list-style: none;
+}
+
+.sharedBreakdown summary::-webkit-details-marker {
+  display: none;
+}
+
+.sharedBreakdown summary svg {
+  color: var(--text-secondary);
+  flex: none;
+}
+
+.sharedBreakdownGrid {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: var(--space-1) var(--space-5);
+  padding: 0 var(--space-5) var(--space-5);
+  font-size: var(--font-size-sm);
+  font-family: var(--font-mono);
+}
+
+.sharedBreakdownGrid dt {
+  color: var(--text-muted);
+  font-family: var(--font-ui);
+  font-size: var(--font-size-xs);
+}
+
+.sharedBreakdownGrid dd {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.totalRow,
+.perAppRow {
+  display: flex;
+  gap: var(--space-5);
+}
+
+.totalRow span,
+.perAppRow span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.perAppRow {
+  color: var(--text-primary);
+}
+
+.sharedBreakdownGrid code {
+  background: var(--surface-2);
+  padding: 1px var(--space-1);
+  border-radius: var(--space-1);
+}
+
+.appsList {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+
+.appTag {
+  font-size: 10px;
+  padding: 1px var(--space-2);
+  border-radius: var(--radius-pill);
+  background: var(--selection-bg);
+  color: var(--selection-text);
+  white-space: nowrap;
+}
+
+.breakdownNote {
+  margin: var(--space-3) var(--space-5) var(--space-5);
+  font-size: 10px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+.cardError {
+  color: var(--status-unresponsive);
+  font-size: 0.7rem;
+  margin-left: 0.4rem;
+}
+
+.sablierProgress {
+  height: 4px;
+  border-radius: 2px;
+  background: var(--surface-2);
+  overflow: hidden;
+  margin: var(--space-1) 0 var(--space-2);
+}
+
+.sablierProgressBar {
+  height: 100%;
+  border-radius: 2px;
+  transition:
+    width 0.5s linear,
+    background-color 0.3s ease;
+}
