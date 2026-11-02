@@ -1,70 +1,3 @@
-@import "./tokens.css";
-
-/* ===== Base ===== */
-
-* {
-  box-sizing: border-box;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border) transparent;
-}
-
-html,
-body {
-  margin: 0;
-  padding: 0;
-}
-
-body {
-  font-family: var(--font-ui);
-  font-size: 14px;
-  line-height: 22px;
-  color: var(--text);
-  background-color: var(--bg);
-  -webkit-font-smoothing: antialiased;
-}
-
-a {
-  color: inherit;
-}
-
-button {
-  font: inherit;
-  color: inherit;
-  background: none;
-  border: none;
-  cursor: pointer;
-  padding: 0;
-}
-
-input,
-select,
-textarea {
-  font: inherit;
-  color: inherit;
-}
-
-:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-  border-radius: 4px;
-}
-
-a:focus-visible,
-button:focus-visible {
-  outline-offset: 3px;
-}
-
-kbd {
-  font-family: var(--font-mono);
-  font-size: 11px;
-  line-height: 16px;
-  color: var(--text-muted);
-  border: 1px solid var(--border);
-  border-radius: 5px;
-  padding: 1px 6px;
-  background: var(--surface);
-}
-
 /* ===== Botones: 32 px en escritorio, 40 px en táctil ===== */
 
 .btn {
@@ -1324,18 +1257,6 @@ html.wco .header .menu {
   color: var(--text-muted);
 }
 
-/* ===== Movimiento: solo transiciones discretas de color y borde ===== */
-
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    transition-duration: 0.01ms !important;
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-  }
-}
-
 /* ===== Anchuras: ajuste continuo, no solo desktop/móvil ===== */
 
 @media (max-width: 1500px) {
@@ -2526,32 +2447,6 @@ html.wco .header .menu {
 
 /* ===== Sensación nativa macOS ===== */
 
-/* Scrollbars nativas (finas, se ocultan hasta hover) */
-* {
-  scrollbar-width: thin;
-  scrollbar-color: color-mix(in srgb, var(--text-muted) 40%, transparent) transparent;
-}
-*::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
-}
-*::-webkit-scrollbar-track {
-  background: transparent;
-}
-*::-webkit-scrollbar-thumb {
-  background: color-mix(in srgb, var(--text-muted) 30%, transparent);
-  border-radius: 4px;
-}
-*::-webkit-scrollbar-thumb:hover {
-  background: color-mix(in srgb, var(--text-muted) 50%, transparent);
-}
-
-/* Vibrancy en paneles (drawer, modal, server-pop) */
-.drawer,
-.modal,
-.server-pop {
-}
-
 /* Transiciones spring-like para modales y drawers */
 .modal,
 .drawer,
@@ -2573,59 +2468,13 @@ html.wco .header .menu {
   transform: scale(0.97);
 }
 
-/* Focus rings nativos (más visibles) */
-:focus-visible {
+/* Focus de inputs específicos: se migra con sus componentes. */
+.search input:focus-visible,
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 6px;
-}
-
-/* Selección de texto con color de acento */
-::selection {
-  background: color-mix(in srgb, var(--accent) 35%, transparent);
-  color: var(--text);
-}
-
-/* ===== Mejoras nativas adicionales ===== */
-
-/* Transiciones de vista (View Transitions API) */
-@view-transition {
-  navigation: auto;
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 0.2s;
-  animation-timing-function: cubic-bezier(0.32, 0.72, 0, 1);
-}
-
-/* Tooltips nativos */
-[data-tooltip] {
-  position: relative;
-}
-[data-tooltip]::after {
-  content: attr(data-tooltip);
-  position: absolute;
-  bottom: 100%;
-  left: 50%;
-  transform: translateX(-50%) translateY(4px);
-  background: var(--surface-raised);
-  color: var(--text-primary);
-  border: 1px solid var(--control-border);
-  padding: 4px 8px;
-  border-radius: 6px;
-  font-size: 11px;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity 0.15s ease,
-    transform 0.15s ease;
-  border: 1px solid var(--border);
-  z-index: 100;
-}
-[data-tooltip]:hover::after {
-  opacity: 1;
-  transform: translateX(-50%) translateY(0);
 }
 
 /* Menú contextual nativo */
@@ -2682,31 +2531,6 @@ html.wco .header .menu {
 .btn:active:not(:disabled) {
   transform: scale(0.98);
   transition-duration: 0.05s;
-}
-
-/* Inputs: focus ring nativo */
-input:focus,
-select:focus,
-textarea:focus {
-  outline: none;
-  border-color: var(--focus);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--focus) 24%, transparent);
-}
-
-input:focus-visible,
-select:focus-visible,
-textarea:focus-visible,
-.search input:focus-visible,
-.field input:focus-visible,
-.field select:focus-visible,
-.field textarea:focus-visible {
-  outline: 2px solid var(--focus);
-  outline-offset: 2px;
-}
-
-/* Smooth scrolling */
-html {
-  scroll-behavior: smooth;
 }
 
 /* Pull to refresh indicator (mobile) */
