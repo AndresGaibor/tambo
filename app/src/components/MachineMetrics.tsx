@@ -107,8 +107,8 @@ export function MachineMetrics({
           />
         </div>
         <p className={styles.metricDetail}>
-          {fmtBytes(machine.memoryUsedBytes)} de {fmtBytes(machine.memoryTotalBytes)} (
-          {ramPercent}%)
+          {fmtBytes(machine.memoryUsedBytes)} de {fmtBytes(machine.memoryTotalBytes)} ({ramPercent}
+          %)
           {totalServiceMem > 0 && <span> · Servicios: {fmtBytes(totalServiceMem)}</span>}
         </p>
       </div>

@@ -21,6 +21,9 @@
             "dev"
           ],
           "pinned": false,
+          "cover": {
+            "kind": "auto"
+          },
           "health": {
             "url": "http://127.0.0.1:6007"
           },
@@ -248,6 +251,9 @@
             "diseno"
           ],
           "pinned": false,
+          "cover": {
+            "kind": "auto"
+          },
           "health": {
             "url": "http://127.0.0.1:61002"
           },
@@ -272,6 +278,9 @@
             "tesis"
           ],
           "pinned": false,
+          "cover": {
+            "kind": "auto"
+          },
           "health": {
             "url": "http://127.0.0.1:5175"
           },
