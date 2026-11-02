@@ -863,23 +863,7 @@ html.wco .header .menu {
   overflow-wrap: break-word;
 }
 
-/* Espera de Sablier: el botón crece con el texto y gira el icono. */
-.card-action-btn.is-loading {
-  width: auto;
-  padding: 0 10px;
-  gap: 6px;
-  display: inline-flex;
-  align-items: center;
-  color: var(--accent);
-  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
-}
-
-.card-action-label {
-  font-size: 11px;
-  line-height: 1;
-  white-space: nowrap;
-}
-
+/* Espera de Sablier: el icono gira mientras se comprueba. */
 .spin {
   animation: tambo-spin 900ms linear infinite;
   flex: none;
@@ -1099,31 +1083,6 @@ html.wco .header .menu {
   color: var(--text-muted);
   max-width: 100%;
   overflow: auto;
-}
-
-.splash {
-  min-height: 60vh;
-  display: grid;
-  place-items: center;
-}
-
-.splash .logo {
-  width: 48px;
-  height: 48px;
-  opacity: 0.6;
-  animation: tambo-pulse 1.6s ease-in-out infinite;
-}
-
-@keyframes tambo-pulse {
-  0%,
-  100% {
-    opacity: 0.4;
-    transform: scale(1);
-  }
-  50% {
-    opacity: 0.8;
-    transform: scale(1.05);
-  }
 }
 
 /* ===== Modo edición ===== */
@@ -2340,21 +2299,6 @@ html.wco .header .menu {
   50% {
     opacity: 1;
   }
-}
-
-/* Auto-despertar al clic en una app dormida */
-.card-waking {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  background: color-mix(in srgb, var(--bg) 70%, transparent);
-  border-radius: var(--radius-card);
-  z-index: 5;
-  color: var(--accent-text);
-  font-size: 13px;
 }
 
 /* Modal genérico (ayuda de atajos, etc.) */
