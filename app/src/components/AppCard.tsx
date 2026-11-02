@@ -10,6 +10,7 @@ import { highlight } from "../lib/highlight";
 import { Cover } from "./Cover";
 import { AppIdentity } from "./AppIdentity";
 import { StatusMark } from "./StatusMark";
+import styles from "./AppCard.module.css";
 
 export type MenuPoint = { x: number; y: number };
 
@@ -54,7 +55,7 @@ function AppCardImpl({
   const statusMeta = (
     <>
       <span
-        className="card-env"
+        className={styles.env}
         data-missing={envText ? undefined : "true"}
         title={
           envText ? `Entorno: ${envText}` : "La aplicación no declara un entorno en el catálogo"
@@ -62,19 +63,19 @@ function AppCardImpl({
       >
         {envText ?? "Sin entorno"}
       </span>
-      <span className="card-meta-sep" aria-hidden="true">
+      <span className={styles.metaSep} aria-hidden="true">
         ·
       </span>
-      <span className="status-inline" data-tone={status.key} title={status.detail}>
+      <span className={styles.statusInline} data-tone={status.key} title={status.detail}>
         <StatusMark status={status.key} size={12} />
         {status.label}
       </span>
       {status.checkedAt && (
         <>
-          <span className="card-meta-sep" aria-hidden="true">
+          <span className={styles.metaSep} aria-hidden="true">
             ·
           </span>
-          <span className="card-meta-age" title={status.detail}>
+          <span className={styles.metaAge} title={status.detail}>
             {agoOf(status.checkedAt)}
           </span>
         </>
@@ -85,11 +86,11 @@ function AppCardImpl({
   // Botones hermanos del enlace, nunca anidados: la zona clicable grande la
   // da el ::after del enlace, y los botones viven por encima.
   const actions = (
-    <div className="card-actions">
+    <div className={styles.actions}>
       {editing && (
         <button
           type="button"
-          className={`card-action-btn${selectedApps.has(app.id) ? " is-selected" : ""}`}
+          className={`card-action-btn${selectedApps.has(app.id) ? ` ${styles.selected}` : ""}`}
           aria-label={
             selectedApps.has(app.id) ? `Deseleccionar ${app.name}` : `Seleccionar ${app.name}`
           }
@@ -99,7 +100,7 @@ function AppCardImpl({
             toggleSelectApp(app.id);
           }}
         >
-          <span className="select-dot" />
+          <span className={styles.selectDot} />
         </button>
       )}
       <button
@@ -165,7 +166,7 @@ function AppCardImpl({
   };
 
   const linkProps = {
-    className: "card-link",
+    className: styles.link,
     href: app.url,
     target: openIn === "newTab" ? ("_blank" as const) : undefined,
     rel: "noopener",
@@ -175,7 +176,7 @@ function AppCardImpl({
   return (
     <div
       ref={sortable.setNodeRef}
-      className={`card card-${view}${sortable.isDragging ? " is-dragging" : ""}`}
+      className={`${styles.card} ${view === "compact" ? styles.compact : styles.covers}${sortable.isDragging ? " is-dragging" : ""}`}
       style={
         {
           transform: CSS.Transform.toString(sortable.transform),
@@ -191,23 +192,23 @@ function AppCardImpl({
     >
       {view === "compact" ? (
         <a {...linkProps}>
-          <span className="compact-head">
+          <span className={styles.head}>
             <AppIdentity app={app} size={40} radius={10} />
-            <span className="card-name">{highlight(app.name, query)}</span>
+            <span className={styles.name}>{highlight(app.name, query)}</span>
           </span>
           {app.description && <span className="card-desc">{app.description}</span>}
           {/* Una sola fila de pie: entorno y estado. Los recursos siguen en el detalle. */}
-          <span className="compact-foot">{statusMeta}</span>
+          <span className={styles.foot}>{statusMeta}</span>
         </a>
       ) : (
         <a {...linkProps}>
-          <span className="card-cover">
+          <span className={styles.cover}>
             <Cover app={app} />
           </span>
-          <span className="card-body">
-            <span className="card-name">{highlight(app.name, query)}</span>
+          <span className={styles.body}>
+            <span className={styles.name}>{highlight(app.name, query)}</span>
             {app.description && <span className="card-desc">{app.description}</span>}
-            <span className="card-foot">{statusMeta}</span>
+            <span className={styles.foot}>{statusMeta}</span>
           </span>
         </a>
       )}

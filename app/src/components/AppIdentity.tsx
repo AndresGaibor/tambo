@@ -1,6 +1,7 @@
 import spriteMarkup from "../assets/apps-sprite.svg?raw";
 import type { AppEntry } from "../schema";
 import { initialOf } from "../lib/format";
+import styles from "./AppIdentity.module.css";
 
 /**
  * Sprite incrustado una sola vez en el documento: los <use> apuntan a
@@ -46,7 +47,7 @@ export function AppIdentity({
     const file = app.icon.slice("brand:".length);
     if (/^[a-z0-9-]+\.svg$/.test(file)) {
       return (
-        <span className="identity identity-brand" style={style} aria-hidden="true">
+        <span className={`${styles.identity} ${styles.brand}`} style={style} aria-hidden="true">
           <img src={`/assets/brand/${file}`} alt="" loading="lazy" />
         </span>
       );
@@ -57,7 +58,7 @@ export function AppIdentity({
     const glyphId = app.icon.slice("tambo:".length);
     if (/^[a-z0-9-]+$/.test(glyphId)) {
       return (
-        <span className="identity identity-glyph" style={style} aria-hidden="true">
+        <span className={`${styles.identity} ${styles.glyph}`} style={style} aria-hidden="true">
           <svg width={glyph} height={glyph} viewBox="0 0 24 24">
             <use href={`#tambo-${glyphId}`} />
           </svg>
@@ -68,7 +69,7 @@ export function AppIdentity({
 
   if (app.icon?.startsWith("lucide:")) {
     return (
-      <span className="identity identity-glyph" style={style} aria-hidden="true">
+      <span className={`${styles.identity} ${styles.glyph}`} style={style} aria-hidden="true">
         <TamboLucide name={app.icon.slice("lucide:".length)} glyph={glyph} />
       </span>
     );
@@ -76,14 +77,14 @@ export function AppIdentity({
 
   if (app.icon) {
     return (
-      <span className="identity" style={style} aria-hidden="true">
+      <span className={styles.identity} style={style} aria-hidden="true">
         <span style={{ fontSize: Math.round(size * 0.52) }}>{app.icon}</span>
       </span>
     );
   }
 
   return (
-    <span className="identity identity-icon" style={style} aria-hidden="true">
+    <span className={`${styles.identity} ${styles.icon}`} style={style} aria-hidden="true">
       <span style={{ fontSize: Math.round(size * 0.44) }}>{initialOf(app.name)}</span>
     </span>
   );

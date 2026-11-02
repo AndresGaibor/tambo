@@ -1,5 +1,6 @@
 import { Circle, CircleAlert, CircleCheck, CirclePause, type LucideIcon } from "lucide-react";
 import type { StatusKey } from "../lib/status";
+import styles from "./StatusMark.module.css";
 
 const ICONS: Record<StatusKey, LucideIcon> = {
   available: CircleCheck,
@@ -16,7 +17,8 @@ export function StatusMark({ status, size = 14 }: { status: StatusKey; size?: nu
   const Icon = ICONS[status];
   return (
     <Icon
-      className={`status-mark status-mark-${status}`}
+      className={styles.mark}
+      data-status={status}
       size={size}
       strokeWidth={2}
       aria-hidden="true"

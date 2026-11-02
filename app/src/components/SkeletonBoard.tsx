@@ -1,9 +1,10 @@
 import groupStyles from "./GroupSection.module.css";
+import cardStyles from "./AppCard.module.css";
 
 /** Esqueleto de tarjeta para el estado de carga inicial. */
 export function SkeletonCard() {
   return (
-    <div className="card skeleton-card" aria-hidden="true">
+    <div className={`${cardStyles.card} skeleton-card`} aria-hidden="true">
       <div className="skeleton-cover" />
       <div className="skeleton-body">
         <div className="skeleton-line skeleton-line-title" />

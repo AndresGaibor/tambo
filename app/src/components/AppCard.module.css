@@ -1,0 +1,226 @@
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: var(--radius-card);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  overflow: hidden;
+  box-shadow: var(--shadow-card);
+  transition:
+    border-color var(--dur-fast) ease-out,
+    box-shadow var(--dur-fast) ease-out;
+}
+
+.card:hover {
+  background: var(--surface-hover);
+  border-color: var(--control-border);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--control-border) 55%, transparent),
+    var(--shadow-card);
+}
+
+.card:hover:not(.is-dragging) {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+  border-color: var(--control-border);
+}
+
+.link {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
+}
+
+.link::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.actions {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 2;
+  display: flex;
+  gap: var(--space-1);
+  opacity: 0;
+  transition: opacity var(--dur-fast) ease-out;
+}
+
+.card:hover .actions,
+.card:focus-within .actions {
+  opacity: 1;
+}
+
+.statusInline {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: nowrap;
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.statusInline[data-tone="available"] {
+  color: var(--status-available);
+}
+
+.statusInline[data-tone="unresponsive"] {
+  color: var(--status-unresponsive);
+}
+
+.statusInline[data-tone="suspended"] {
+  color: var(--status-suspended);
+}
+
+.statusInline[data-tone="unchecked"] {
+  color: var(--status-unchecked);
+}
+
+.env {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.env[data-missing="true"] {
+  font-style: italic;
+}
+
+.compact .link {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-5);
+  min-height: 104px;
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.foot {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: nowrap;
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  min-height: 20px;
+}
+
+.foot .env,
+.foot .statusInline {
+  font-size: var(--font-size-xs);
+}
+
+.metaSep {
+  color: var(--text-muted);
+}
+
+.metaAge {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.name {
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 22px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.covers .cover {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  width: 100%;
+  background: var(--surface-2);
+  overflow: hidden;
+  flex: none;
+}
+
+.covers .cover:has([data-cover="auto"]) {
+  aspect-ratio: 16 / 5;
+}
+
+.covers .cover:has([data-band="true"]) {
+  aspect-ratio: 3 / 1;
+}
+
+.covers .body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: var(--space-4) var(--space-6) var(--space-5);
+  flex: 1;
+  min-width: 0;
+}
+
+.covers .foot {
+  margin-top: auto;
+  padding-top: var(--space-2);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  flex-wrap: nowrap;
+  font-size: var(--font-size-xs);
+}
+
+.covers .foot .env,
+.covers .foot .statusInline {
+  font-size: var(--font-size-xs);
+}
+
+.selectDot {
+  width: 14px;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  border: 2px solid var(--text-muted);
+  background: transparent;
+  transition:
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+}
+
+.selected .selectDot {
+  background: var(--selection-border);
+  border-color: var(--selection-border);
+}
+
+@media (max-width: 640px) {
+  .actions {
+    opacity: 1;
+  }
+
+  .compact .head {
+    padding-right: 96px;
+  }
+}
+
+@media (min-width: 641px) {
+  .compact .link {
+    min-height: 182px;
+  }
+
+  .actions {
+    opacity: 0;
+  }
+
+  .card:hover .actions,
+  .card:focus-within .actions {
+    opacity: 1;
+  }
+}
