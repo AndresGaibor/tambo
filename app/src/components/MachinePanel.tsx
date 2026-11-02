@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import {
   Activity,
   AlertTriangle,
@@ -15,6 +15,7 @@ import {
 import { sablierInstances, sablierWord, useStore } from "../store";
 import { agoOf, clockOf, fmtBytes, fmtCpu } from "../lib/format";
 import styles from "./MachinePanel.module.css";
+import { MachineMetrics } from "./MachineMetrics";
 
 export function MachinePanel({
   onClose,
@@ -252,150 +253,20 @@ export function MachinePanel({
               Sablier no responde: las aplicaciones no escalarán a cero automáticamente.
             </div>
           )}
-          <div className={styles.metrics}>
-            {/* CPU Metric with Sparkline */}
-            <div
-              className={styles.metricCard}
-              style={{ "--metric-color": cpuColor } as CSSProperties}
-            >
-              <div className={styles.metricHeader}>
-                <div className={styles.metricLabel}>
-                  <Cpu size={14} strokeWidth={1.75} />
-                  <span>CPU</span>
-                </div>
-                <span className={styles.metricValue} style={{ color: cpuColor }}>
-                  {fmtCpu(machine.cpuPercent)}%
-                </span>
-              </div>
-              <div className="metric-sparkline">
-                <svg width="120" height="30" viewBox="0 0 120 30" aria-hidden="true">
-                  {cpuPath && (
-                    <>
-                      <path d={`${cpuPath} L 118 28 L 2 28 Z`} fill={cpuColor} fillOpacity="0.16" />
-                      <path
-                        d={cpuPath}
-                        stroke={cpuColor}
-                        strokeWidth="1.5"
-                        fill="none"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </>
-                  )}
-                </svg>
-              </div>
-              <div className={styles.metricBarTrack}>
-                <div
-                  className={styles.metricBar}
-                  style={{
-                    width: `${cpuPercent}%`,
-                    backgroundColor: cpuColor,
-                  }}
-                />
-              </div>
-              <p className={styles.metricDetail}>
-                {fmtCpu(machine.cpuPercent)}% de {machine.cores} núcleos · Carga:{" "}
-                {machine.load1.toFixed(2)}
-                {totalServiceCpu > 0 && <span> · Servicios: {fmtCpu(totalServiceCpu)}%</span>}
-              </p>
-            </div>
-
-            {/* RAM Metric with Sparkline */}
-            <div
-              className={styles.metricCard}
-              style={{ "--metric-color": ramColor } as CSSProperties}
-            >
-              <div className={styles.metricHeader}>
-                <div className={styles.metricLabel}>
-                  <HardDrive size={14} strokeWidth={1.75} />
-                  <span>RAM</span>
-                </div>
-                <span className={styles.metricValue} style={{ color: ramColor }}>
-                  {fmtBytes(machine.memoryUsedBytes)} / {fmtBytes(machine.memoryTotalBytes)}
-                </span>
-              </div>
-              <div className="metric-sparkline">
-                <svg width="120" height="30" viewBox="0 0 120 30" aria-hidden="true">
-                  {ramPath && (
-                    <>
-                      <path d={`${ramPath} L 118 28 L 2 28 Z`} fill={ramColor} fillOpacity="0.16" />
-                      <path
-                        d={ramPath}
-                        stroke={ramColor}
-                        strokeWidth="1.5"
-                        fill="none"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </>
-                  )}
-                </svg>
-              </div>
-              <div className={styles.metricBarTrack}>
-                <div
-                  className={styles.metricBar}
-                  style={{
-                    width: `${ramPercent}%`,
-                    backgroundColor: ramColor,
-                  }}
-                />
-              </div>
-              <p className={styles.metricDetail}>
-                {fmtBytes(machine.memoryUsedBytes)} de {fmtBytes(machine.memoryTotalBytes)} (
-                {ramPercent}%)
-                {totalServiceMem > 0 && <span> · Servicios: {fmtBytes(totalServiceMem)}</span>}
-              </p>
-            </div>
-
-            {/* Load Metric with Sparkline */}
-            <div
-              className={styles.metricCard}
-              style={{ "--metric-color": loadColor } as CSSProperties}
-            >
-              <div className={styles.metricHeader}>
-                <div className={styles.metricLabel}>
-                  <Activity size={14} strokeWidth={1.75} />
-                  <span>Carga</span>
-                </div>
-                <span className={styles.metricValue} style={{ color: loadColor }}>
-                  {machine.load1.toFixed(2)}
-                </span>
-              </div>
-              <div className="metric-sparkline">
-                <svg width="120" height="30" viewBox="0 0 120 30" aria-hidden="true">
-                  {loadPath && (
-                    <>
-                      <path
-                        d={`${loadPath} L 118 28 L 2 28 Z`}
-                        fill={loadColor}
-                        fillOpacity="0.16"
-                      />
-                      <path
-                        d={loadPath}
-                        stroke={loadColor}
-                        strokeWidth="1.5"
-                        fill="none"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      />
-                    </>
-                  )}
-                </svg>
-              </div>
-              <div className={styles.metricBarTrack}>
-                <div
-                  className={styles.metricBar}
-                  style={{
-                    width: `${loadPercent}%`,
-                    backgroundColor: loadColor,
-                  }}
-                />
-              </div>
-              <p className={styles.metricDetail}>
-                Load 1m: {machine.load1.toFixed(2)} de {machine.cores} ({loadPercent}%)
-              </p>
-            </div>
-          </div>
+          <MachineMetrics
+            machine={machine}
+            cpuPath={cpuPath}
+            ramPath={ramPath}
+            loadPath={loadPath}
+            cpuPercent={cpuPercent}
+            ramPercent={ramPercent}
+            loadPercent={loadPercent}
+            cpuColor={cpuColor}
+            ramColor={ramColor}
+            loadColor={loadColor}
+            totalServiceCpu={totalServiceCpu}
+            totalServiceMem={totalServiceMem}
+          />
 
           {/* Alertas de umbral */}
           {(cpuPercent >= 80 || ramPercent >= 80 || loadPercent >= 80) && (
