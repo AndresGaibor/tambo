@@ -2,6 +2,7 @@ import { X } from "lucide-react";
 import type { EnvFilter, FilterCounts, StatusFilter } from "../lib/filters";
 import { ENV_LABELS, appCountLabel } from "../lib/format";
 import { STATUS_KEYS, STATUS_LABELS } from "../lib/status";
+import styles from "./Filters.module.css";
 
 const ENV_OPTIONS: { value: EnvFilter; label: string }[] = [
   { value: "all", label: "Todos" },
@@ -29,12 +30,12 @@ function FilterOption({
   return (
     <button
       type="button"
-      className={`filter-option${active ? " is-active" : ""}`}
+      className={`${styles.filterOption}${active ? ` ${styles.active}` : ""}`}
       aria-pressed={active}
       onClick={onSelect}
     >
       {label}
-      <span className="filter-count" aria-hidden="true">
+      <span className={styles.filterCount} aria-hidden="true">
         {count}
       </span>
     </button>
@@ -67,12 +68,12 @@ export function Filters({
   onClear: () => void;
 }) {
   return (
-    <div className="filters" role="group" aria-label="Filtros del catálogo">
-      <div className="filter-group">
-        <span className="filter-label" id="filter-env-label">
+    <div className={styles.filters} role="group" aria-label="Filtros del catálogo">
+      <div className={styles.filterGroup}>
+        <span className={styles.filterLabel} id="filter-env-label">
           Entorno
         </span>
-        <div className="filter-options" role="group" aria-labelledby="filter-env-label">
+        <div className={styles.filterOptions} role="group" aria-labelledby="filter-env-label">
           {ENV_OPTIONS.map((option) => (
             <FilterOption
               key={option.value}
@@ -84,11 +85,11 @@ export function Filters({
           ))}
         </div>
       </div>
-      <div className="filter-group">
-        <span className="filter-label" id="filter-status-label">
+      <div className={styles.filterGroup}>
+        <span className={styles.filterLabel} id="filter-status-label">
           Estado
         </span>
-        <div className="filter-options" role="group" aria-labelledby="filter-status-label">
+        <div className={styles.filterOptions} role="group" aria-labelledby="filter-status-label">
           {STATUS_OPTIONS.map((option) => (
             <FilterOption
               key={option.value}
@@ -101,11 +102,11 @@ export function Filters({
         </div>
       </div>
       {active && (
-        <div className="filter-tail">
-          <span className="filter-visible" role="status">
+        <div className={styles.filterTail}>
+          <span className={styles.filterVisible} role="status">
             {visible} de {appCountLabel(total)}
           </span>
-          <button type="button" className="btn btn-ghost filter-clear" onClick={onClear}>
+          <button type="button" className={`btn btn-ghost ${styles.filterClear}`} onClick={onClear}>
             <X size={14} strokeWidth={1.75} />
             Limpiar filtros
           </button>

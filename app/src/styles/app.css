@@ -1138,19 +1138,6 @@ html.wco .header .menu {
   .pinned-card {
     min-height: 44px;
   }
-
-  .filters {
-    align-items: stretch;
-    gap: 10px 16px;
-  }
-
-  .filter-tail {
-    margin-left: 0;
-  }
-
-  .filter-option {
-    min-height: 44px;
-  }
 }
 
 @media (min-width: 641px) {
@@ -1937,92 +1924,9 @@ html.wco .header .menu {
   font-style: italic;
 }
 
-/* Filtros: entorno y estado separados, combinados con AND */
-.filters {
-  display: flex;
-  align-items: flex-end;
-  gap: 12px 24px;
-  flex-wrap: wrap;
-  margin-bottom: 18px;
-}
-
-.filter-group {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.filter-label {
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-muted);
-}
-
-.filter-options {
-  display: flex;
-  gap: 4px;
-  flex-wrap: wrap;
-}
-
-.filter-option {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 12px;
-  padding: 4px 9px;
-  border-radius: 999px;
-  border: 1px solid var(--control-border);
-  background: var(--surface);
-  color: var(--text-secondary);
-  cursor: pointer;
-  transition:
-    background-color var(--dur-fast) ease,
-    color var(--dur-fast) ease,
-    border-color var(--dur-fast) ease;
-}
-
-.filter-option:hover {
-  background: var(--surface-hover);
-  border-color: var(--accent);
-  color: var(--text-primary);
-}
-
-.filter-option.is-active {
-  background: var(--selection-bg);
-  color: var(--selection-text);
-  border-color: var(--selection-border);
-}
-
-.filter-count {
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-  font-weight: 500;
-}
-
-.filter-tail {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-left: auto;
-}
-
-.filter-visible {
-  font-size: 12px;
-  color: var(--text-muted);
-  white-space: nowrap;
-}
-
-.filter-clear {
-  min-height: 32px;
-  padding: 0 10px;
-  font-size: 12px;
-}
-
+/* Filtros: migrados a Filters.module.css */
 .filter-empty {
-  margin-top: 24px;
+  margin-top: var(--space-9);
 }
 
 /* Resumen compacto de estados en la cabecera del grupo */
