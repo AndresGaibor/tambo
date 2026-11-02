@@ -6,6 +6,7 @@ import { AppIdentity } from "./AppIdentity";
 import { StatusMark } from "./StatusMark";
 import type { MenuPoint } from "./AppCard";
 import type { AppEntry } from "../schema";
+import styles from "./PinnedRow.module.css";
 
 /** Fila de anclados: enlaces reales con acciones reales, nunca anidadas. */
 export function PinnedRow({
@@ -27,33 +28,33 @@ export function PinnedRow({
   if (pinned.length === 0) return null;
 
   return (
-    <div className="pinned">
-      <span className="pinned-label">Anclados</span>
-      <div className="pinned-row">
+    <div className={styles.pinned}>
+      <span className={styles.label}>Anclados</span>
+      <div className={styles.row}>
         {pinned.map(({ app, group }) => {
           const status = appStatus(app, health[app.id], services[app.id]);
           return (
-            <span key={app.id} className="pinned-item">
+            <span key={app.id} className={styles.item}>
               <a
-                className="pinned-card"
+                className={styles.card}
                 href={app.url}
                 target={openIn === "newTab" ? "_blank" : undefined}
                 rel="noopener"
                 title={`${app.name} — ${group.name}. ${status.detail}`}
               >
                 <AppIdentity app={app} size={32} radius={8} />
-                <span className="pinned-text">
-                  <span className="pinned-name">{app.name}</span>
-                  <span className="pinned-group">{group.name}</span>
+                <span className={styles.text}>
+                  <span className={styles.name}>{app.name}</span>
+                  <span className={styles.group}>{group.name}</span>
                 </span>
-                <span className="pinned-status" data-tone={status.key} title={status.detail}>
+                <span className={styles.status} data-tone={status.key} title={status.detail}>
                   <StatusMark status={status.key} size={12} />
                   {status.label}
                 </span>
               </a>
               <button
                 type="button"
-                className="pinned-menu"
+                className={styles.menu}
                 aria-label={`Menú de ${app.name}`}
                 onClick={(event) => {
                   const rect = event.currentTarget.getBoundingClientRect();

@@ -1,0 +1,140 @@
+.pinned {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  flex-wrap: wrap;
+  margin-bottom: var(--space-6);
+}
+
+.label {
+  font-size: var(--font-size-sm);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.row {
+  display: flex;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+  min-width: 0;
+  padding: var(--space-1) var(--space-1) var(--space-2);
+}
+
+.item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  max-width: 100%;
+}
+
+.card {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  min-height: 44px;
+  padding: var(--space-2) 30px var(--space-2) var(--space-5);
+  border-radius: var(--radius-field);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  text-decoration: none;
+  white-space: nowrap;
+  min-width: 0;
+  max-width: 100%;
+  transition: border-color var(--dur-fast) ease-out;
+}
+
+.card:hover {
+  background: var(--surface-hover);
+  border-color: var(--control-border);
+}
+
+.text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.name {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: var(--font-size-md);
+  font-weight: 600;
+}
+
+.group {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: var(--space-1);
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.status[data-tone="available"] {
+  color: var(--status-available);
+}
+
+.status[data-tone="unresponsive"] {
+  color: var(--status-unresponsive);
+}
+
+.status[data-tone="suspended"] {
+  color: var(--status-suspended);
+}
+
+.status[data-tone="unchecked"] {
+  color: var(--status-unchecked);
+}
+
+.menu {
+  position: absolute;
+  right: 2px;
+  top: 50%;
+  translate: 0 -50%;
+  width: 24px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  color: transparent;
+}
+
+.item:hover .menu,
+.item:focus-within .menu,
+.menu[data-open="true"] {
+  color: var(--text-muted);
+}
+
+.menu:hover,
+.menu:focus-visible {
+  color: var(--text-primary);
+  background: var(--surface-2);
+}
+
+.item:has(.menu:focus-visible) .card,
+.item:focus-within .card {
+  border-color: var(--control-border);
+}
+
+@media (max-width: 640px) {
+  .menu {
+    display: none;
+  }
+
+  .card {
+    min-height: 44px;
+  }
+}
