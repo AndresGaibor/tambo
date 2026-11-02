@@ -18,7 +18,7 @@ html {
 
 body {
   font-family: var(--font-ui);
-  font-size: 14px;
+  font-size: var(--font-size-base);
   line-height: 22px;
   color: var(--text-primary);
   background-color: var(--bg);
@@ -48,7 +48,7 @@ textarea {
 :focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
 }
 
 a:focus-visible,
@@ -58,7 +58,7 @@ button:focus-visible {
 
 kbd {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: var(--font-size-xs);
   line-height: 16px;
   color: var(--text-muted);
   border: 1px solid var(--border);
@@ -120,7 +120,7 @@ textarea:focus-visible {
 .btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--space-2);
   min-height: 32px;
   padding: 0 12px;
   border-radius: var(--radius-field);
@@ -197,11 +197,11 @@ textarea:focus-visible {
 .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: var(--space-1);
 }
 
 .field label {
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   color: var(--text-muted);
 }
 
@@ -236,14 +236,14 @@ textarea:focus-visible {
 }
 
 .field-error {
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   color: var(--status-unresponsive);
 }
 
 .field-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 12px;
+  gap: var(--space-5);
 }
 
 .menu {
@@ -252,7 +252,7 @@ textarea:focus-visible {
   min-width: 200px;
   background: var(--surface-raised);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-field);
   padding: 4px;
   box-shadow:
     0 8px 32px rgba(0, 0, 0, 0.25),
@@ -274,12 +274,12 @@ textarea:focus-visible {
 .menu-item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--space-3);
   width: 100%;
   min-height: 34px;
   padding: 6px 10px;
-  border-radius: 6px;
-  font-size: 13px;
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-md);
   text-align: left;
   transition: background-color 0.1s ease;
 }
@@ -330,14 +330,14 @@ textarea:focus-visible {
 .drawer-head {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-4);
   padding: 16px 20px;
   border-bottom: 1px solid var(--border);
 }
 
 .drawer-title {
   font-family: var(--font-display);
-  font-size: 16px;
+  font-size: var(--font-size-lg);
   font-weight: 600;
   margin: 0;
   flex: 1;
@@ -349,14 +349,14 @@ textarea:focus-visible {
   padding: 16px 20px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: var(--space-6);
 }
 
 .drawer-foot {
   padding: 12px 20px;
   border-top: 1px solid var(--border);
   display: flex;
-  gap: 8px;
+  gap: var(--space-3);
   align-items: center;
 }
 
@@ -393,8 +393,8 @@ textarea:focus-visible {
 .modal-head h2 {
   display: flex;
   align-items: center;
-  gap: 8px;
-  font-size: 16px;
+  gap: var(--space-3);
+  font-size: var(--font-size-lg);
   margin: 0;
 }
 
@@ -402,14 +402,14 @@ textarea:focus-visible {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: var(--space-7);
   padding: 64px 24px;
   text-align: center;
 }
 
 .empty pre {
   font-family: var(--font-mono);
-  font-size: 12px;
+  font-size: var(--font-size-sm);
   line-height: 1.6;
   text-align: left;
   background: var(--surface);
@@ -427,18 +427,18 @@ textarea:focus-visible {
   right: 16px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: var(--space-3);
   z-index: 1000;
   max-width: 320px;
 }
 
 .toast {
   padding: 10px 14px;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   border: 1px solid var(--control-border);
   background: var(--surface-raised);
   color: var(--text-primary);
-  font-size: 13px;
+  font-size: var(--font-size-md);
   cursor: pointer;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
   animation: tambo-toast-in 0.2s ease;
