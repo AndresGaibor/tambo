@@ -1,76 +1,3 @@
-/* ===== Botones: 32 px en escritorio, 40 px en táctil ===== */
-
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 32px;
-  padding: 0 12px;
-  border-radius: var(--radius-field);
-  border: 1px solid var(--control-border);
-  background: var(--surface);
-  color: var(--text);
-  white-space: nowrap;
-  transition:
-    background-color var(--dur-fast) ease-out,
-    border-color var(--dur-fast) ease-out,
-    color var(--dur-fast) ease-out;
-}
-
-.btn:hover {
-  background: var(--surface-hover);
-}
-
-.btn:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-.btn-icon {
-  width: 32px;
-  padding: 0;
-  justify-content: center;
-}
-
-.btn-ghost {
-  border-color: transparent;
-  background: transparent;
-}
-
-.btn-ghost:hover {
-  background: var(--surface-hover);
-}
-
-.btn-accent {
-  background: var(--accent);
-  color: var(--on-accent);
-  border-color: transparent;
-  font-weight: 600;
-}
-
-.btn-accent:hover {
-  background: var(--accent-hover);
-}
-
-.btn-accent:active:not(:disabled) {
-  background: var(--accent-active);
-}
-
-.btn-danger {
-  color: var(--status-unresponsive);
-  border-color: color-mix(in srgb, var(--status-unresponsive) 40%, transparent);
-}
-
-.btn-danger:hover {
-  background: color-mix(in srgb, var(--status-unresponsive) 10%, transparent);
-}
-
-.btn[aria-pressed="true"] {
-  border-color: var(--selection-border);
-  background: var(--selection-bg);
-  color: var(--selection-text);
-}
-
 /* ===== Encabezado: Tambo → búsqueda → disponibilidad → herramientas ===== */
 
 .header {
@@ -619,16 +546,6 @@ html.wco .header .menu {
   cursor: wait;
 }
 
-.drag-handle {
-  cursor: grab;
-  touch-action: none;
-}
-
-.is-dragging {
-  opacity: 0.5;
-  border-style: dashed;
-}
-
 /* Estado: icono + palabra. El color acompaña, nunca es el único indicador. */
 .status-mark {
   flex: none;
@@ -796,24 +713,6 @@ html.wco .header .menu {
   overflow-wrap: break-word;
 }
 
-/* Espera de Sablier: el icono gira mientras se comprueba. */
-.spin {
-  animation: tambo-spin 900ms linear infinite;
-  flex: none;
-}
-
-@keyframes tambo-spin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .spin {
-    animation: none;
-  }
-}
-
 /* ===== Vista portadas ===== */
 
 .card-covers .card-cover {
@@ -887,38 +786,6 @@ html.wco .header .menu {
 
 /* ===== Menús y paneles ===== */
 
-.menu {
-  position: fixed;
-  z-index: 80;
-  min-width: 200px;
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-field);
-  padding: 4px;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
-}
-
-.menu-item {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 34px;
-  padding: 6px 10px;
-  border-radius: 8px;
-  font-size: 13px;
-  text-align: left;
-}
-
-.menu-item:hover,
-.menu-item:focus-visible {
-  background: var(--surface-hover);
-}
-
-.menu-item[data-danger="true"] {
-  color: var(--status-unresponsive);
-}
-
 .server-pop {
   position: fixed;
   top: 64px;
@@ -972,11 +839,6 @@ html.wco .header .menu {
   color: var(--accent-text);
 }
 
-.menu-item[aria-checked="true"] {
-  color: var(--selection-text);
-  background: var(--selection-bg);
-}
-
 /* ===== Banner de error ===== */
 
 .banner {
@@ -991,31 +853,6 @@ html.wco .header .menu {
   font-size: 13px;
   background: color-mix(in srgb, var(--down) 14%, var(--surface));
   border-bottom: 1px solid color-mix(in srgb, var(--down) 40%, transparent);
-}
-
-/* ===== Estados vacíos ===== */
-
-.empty {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  padding: 64px 24px;
-  text-align: center;
-}
-
-.empty pre {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  line-height: 1.6;
-  text-align: left;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-card);
-  padding: 16px 20px;
-  color: var(--text-muted);
-  max-width: 100%;
-  overflow: auto;
 }
 
 /* ===== Modo edición ===== */
@@ -1058,64 +895,6 @@ html.wco .header .menu {
 
 /* ===== Paneles laterales ===== */
 
-.drawer-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  background: color-mix(in srgb, var(--bg) 60%, transparent);
-}
-
-.drawer {
-  position: fixed;
-  top: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 61;
-  width: min(420px, 100vw);
-  background: var(--surface-raised);
-  border-left: 1px solid var(--border);
-  border-radius: var(--radius-panel) 0 0 var(--radius-panel);
-  display: flex;
-  flex-direction: column;
-}
-
-.drawer:focus {
-  outline: none;
-}
-
-.drawer-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--border);
-}
-
-.drawer-title {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 600;
-  margin: 0;
-  flex: 1;
-}
-
-.drawer-body {
-  flex: 1;
-  overflow-y: auto;
-  padding: 16px 20px;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.drawer-foot {
-  padding: 12px 20px;
-  border-top: 1px solid var(--border);
-  display: flex;
-  gap: 8px;
-  align-items: center;
-}
-
 .drawer-conflict {
   font-size: 13px;
   color: var(--warn);
@@ -1133,51 +912,6 @@ html.wco .header .menu {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
-}
-
-.field {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.field label {
-  font-size: 12px;
-  color: var(--text-muted);
-}
-
-.field input,
-.field select,
-.field textarea {
-  height: 36px;
-  padding: 0 10px;
-  border-radius: var(--radius-field);
-  border: 1px solid var(--control-border);
-  background: var(--surface-hover);
-}
-
-.field textarea {
-  height: auto;
-  padding: 8px 10px;
-  resize: vertical;
-}
-
-.field input:focus,
-.field select:focus,
-.field textarea:focus {
-  outline: none;
-  border-color: var(--focus);
-}
-
-.field-error {
-  font-size: 12px;
-  color: var(--status-unresponsive);
-}
-
-.field-row {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
 }
 
 .kind-row {
@@ -1372,11 +1106,6 @@ html.wco .header .menu {
     grid-template-columns: 1fr;
   }
 
-  .drawer {
-    width: 100vw;
-    border-radius: 0;
-  }
-
   .server-pop {
     left: 16px;
     right: 16px;
@@ -1384,15 +1113,6 @@ html.wco .header .menu {
   }
 
   /* Objetivos táctiles cómodos en la instalación como app. */
-  .btn {
-    min-height: 44px;
-  }
-
-  .btn-icon {
-    width: 44px;
-    min-width: 44px;
-  }
-
   .header-right .theme-btn {
     width: 44px;
     min-width: 44px;
@@ -1430,23 +1150,6 @@ html.wco .header .menu {
 
   .filter-option {
     min-height: 44px;
-  }
-
-  .drawer {
-    padding-top: env(safe-area-inset-top, 0px);
-  }
-
-  .drawer-head {
-    padding-right: max(20px, env(safe-area-inset-right, 0px));
-    padding-left: max(20px, env(safe-area-inset-left, 0px));
-  }
-
-  .drawer-body {
-    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .drawer-foot {
-    padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px));
   }
 }
 
@@ -2131,55 +1834,6 @@ html.wco .header .menu {
   font-size: 0.8rem;
 }
 
-/* Toasts */
-.toast-stack {
-  position: fixed;
-  bottom: 16px;
-  right: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  z-index: 1000;
-  max-width: 320px;
-}
-.toast {
-  padding: 10px 14px;
-  border-radius: 8px;
-  border: 1px solid var(--control-border);
-  background: var(--surface-raised);
-  color: var(--text-primary);
-  font-size: 13px;
-  cursor: pointer;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  animation: tambo-toast-in 0.2s ease;
-}
-.toast-ok {
-  border-color: var(--status-available);
-  color: var(--status-available);
-}
-.toast-warn {
-  border-color: var(--status-unchecked);
-  color: var(--status-unchecked);
-}
-.toast-down {
-  border-color: var(--status-unresponsive);
-  color: var(--status-unresponsive);
-}
-.toast-info {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-@keyframes tambo-toast-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
 /* Skeleton loading */
 .skeleton-card {
   pointer-events: none;
@@ -2222,38 +1876,6 @@ html.wco .header .menu {
   }
 }
 
-/* Modal genérico (ayuda de atajos, etc.) */
-.modal-backdrop {
-  position: fixed;
-  inset: 0;
-  background: color-mix(in srgb, var(--bg) 60%, transparent);
-  display: grid;
-  place-items: center;
-  z-index: 1100;
-  animation: tambo-toast-in 0.15s ease;
-}
-.modal {
-  background: var(--surface-raised);
-  border: 1px solid var(--control-border);
-  border-radius: var(--radius-panel);
-  padding: 20px 24px;
-  max-width: 420px;
-  width: 90vw;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
-}
-.modal-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
-}
-.modal-head h2 {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 16px;
-  margin: 0;
-}
 .shortcut-list {
   list-style: none;
   padding: 0;
@@ -2447,77 +2069,10 @@ html.wco .header .menu {
 
 /* ===== Sensación nativa macOS ===== */
 
-/* Transiciones spring-like para modales y drawers */
-.modal,
-.drawer,
-.server-pop {
-  transition:
-    transform 0.25s cubic-bezier(0.32, 0.72, 0, 1),
-    opacity 0.2s ease;
-}
-
-/* Hover en botones: feedback sutil */
-.btn {
-  transition:
-    background-color var(--dur-fast) ease,
-    border-color var(--dur-fast) ease,
-    transform var(--dur-fast) ease,
-    opacity var(--dur-fast) ease;
-}
-.btn:active:not(:disabled) {
-  transform: scale(0.97);
-}
-
 /* Focus de inputs específicos: se migra con sus componentes. */
-.search input:focus-visible,
-.field input:focus-visible,
-.field select:focus-visible,
-.field textarea:focus-visible {
+.search input:focus-visible {
   outline: 2px solid var(--focus);
   outline-offset: 2px;
-}
-
-/* Menú contextual nativo */
-.menu {
-  background: var(--surface-raised);
-  border: 1px solid var(--border);
-  box-shadow:
-    0 8px 32px rgba(0, 0, 0, 0.25),
-    0 0 0 0.5px rgba(255, 255, 255, 0.05);
-  border-radius: 10px;
-  padding: 4px;
-  animation: tambo-menu-in 0.15s cubic-bezier(0.32, 0.72, 0, 1);
-}
-@keyframes tambo-menu-in {
-  from {
-    opacity: 0;
-    transform: scale(0.95) translateY(-4px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-.menu-item {
-  border-radius: 6px;
-  transition: background-color 0.1s ease;
-}
-.menu-item:hover {
-  background: var(--surface-hover);
-}
-
-/* Modales nativos */
-.modal {
-  background: var(--surface-raised);
-  border: 1px solid var(--control-border);
-  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.3);
-  border-radius: 12px;
-}
-
-/* Drawers nativos */
-.drawer {
-  background: var(--surface-raised);
-  box-shadow: -4px 0 24px rgba(0, 0, 0, 0.2);
 }
 
 /* Cards: hover más sutil y nativo */
@@ -2525,12 +2080,6 @@ html.wco .header .menu {
   transform: translateY(-1px);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
   border-color: var(--control-border);
-}
-
-/* Botones: feedback más sutil */
-.btn:active:not(:disabled) {
-  transform: scale(0.98);
-  transition-duration: 0.05s;
 }
 
 /* Pull to refresh indicator (mobile) */
