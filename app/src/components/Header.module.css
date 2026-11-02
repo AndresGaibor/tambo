@@ -137,7 +137,7 @@
     display: inline-flex;
   }
 
-  .right .theme-btn {
+  .right :global(.theme-btn) {
     width: 44px;
     min-width: 44px;
   }

@@ -64,7 +64,7 @@
   flex: 1;
 }
 
-.editBanner .btn {
+.editBanner :global(.btn) {
   min-height: 32px;
   padding: var(--space-1) var(--space-5);
   font-size: var(--font-size-sm);
