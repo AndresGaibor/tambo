@@ -1,0 +1,68 @@
+.metrics {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+}
+
+.metricCard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-field);
+  padding: var(--space-5);
+  transition: border-color var(--dur-fast) ease-out;
+}
+
+.metricCard:hover {
+  border-color: var(--metric-color);
+}
+
+.metricHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.metricLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+.metricLabel svg {
+  flex: none;
+}
+
+.metricValue {
+  font-family: var(--font-mono);
+  font-size: var(--font-size-md);
+  font-weight: 600;
+  flex: none;
+}
+
+.metricBarTrack {
+  height: 6px;
+  background: var(--surface-2);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.metricBar {
+  height: 100%;
+  border-radius: 3px;
+  transition:
+    width 0.5s ease-out,
+    background-color var(--dur-fast) ease-out;
+}
+
+.metricDetail {
+  font-size: var(--font-size-xs);
+  color: var(--text-muted);
+  margin: var(--space-2) 0 0;
+  line-height: 1.3;
+}

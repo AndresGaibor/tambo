@@ -1,0 +1,53 @@
+.identity {
+  display: inline-grid;
+  place-items: center;
+  background: var(--surface-hover);
+  color: var(--text-secondary);
+  overflow: hidden;
+  flex: none;
+}
+
+.glyph {
+  background: transparent;
+}
+
+.identity img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.glyph,
+.brand {
+  display: inline-grid;
+  place-items: center;
+}
+
+.brand {
+  background: var(--surface-2);
+}
+
+.brand img {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+  display: block;
+}
+
+.glyph svg {
+  display: block;
+  /* El trazo del sprite vive en la raíz del archivo y no atraviesa el
+     shadow tree de <use>; la herencia CSS sí, así que se declara aquí. */
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon span {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1;
+}

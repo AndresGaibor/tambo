@@ -1,7 +1,8 @@
 import { useState } from "react";
-import type { AppEntry, GroupColor } from "../schema";
+import type { AppEntry } from "../schema";
 import { generateCover } from "../lib/cover";
 import { initialOf } from "../lib/format";
+import styles from "./Cover.module.css";
 
 /**
  * Portada de la vista "Portadas".
@@ -10,15 +11,7 @@ import { initialOf } from "../lib/format";
  * - auto dibuja el patrón determinista con altura contenida: el patrón no
  *   es una captura del producto y no debe dominar la tarjeta.
  */
-export function Cover({
-  app,
-  color,
-  compact = false,
-}: {
-  app: AppEntry;
-  color: GroupColor;
-  compact?: boolean;
-}) {
+export function Cover({ app }: { app: AppEntry }) {
   const [failed, setFailed] = useState(false);
   const cover = app.cover;
 
@@ -29,7 +22,8 @@ export function Cover({
     const band = cover.kind === "svg" && cover.src.startsWith("covers/");
     return (
       <img
-        className={`cover-img${band ? " cover-band" : ""}`}
+        className={`${styles.img}${band ? ` ${styles.band}` : ""}`}
+        data-band={band ? "true" : undefined}
         src={src}
         alt=""
         loading="lazy"
@@ -41,8 +35,9 @@ export function Cover({
   const label = cover.kind === "emoji" && !failed ? cover.value : initialOf(app.name);
   return (
     <span
-      className={`cover-auto${compact ? " cover-auto-compact" : ""}`}
-      dangerouslySetInnerHTML={{ __html: generateCover({ id: app.id, color, label }) }}
+      className={styles.auto}
+      data-cover="auto"
+      dangerouslySetInnerHTML={{ __html: generateCover({ id: app.id, label }) }}
     />
   );
 }

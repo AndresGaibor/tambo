@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import styles from "./highlight.module.css";
 
 /**
  * Resalta la primera ocurrencia de `query` en `text` con <mark>.
@@ -14,7 +15,7 @@ export function highlight(text: string, query: string): ReactNode {
   return (
     <>
       {text.slice(0, idx)}
-      <mark className="search-hit">{text.slice(idx, idx + q.length)}</mark>
+      <mark className={styles.hit}>{text.slice(idx, idx + q.length)}</mark>
       {text.slice(idx + q.length)}
     </>
   );

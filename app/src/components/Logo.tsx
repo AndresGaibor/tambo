@@ -1,27 +1,31 @@
-/** Chakana simplificada: cruz escalonada de tres peldaños por brazo con círculo hueco. */
-export const CHAKANA_PATH =
-  "M96 186 L96 156 L126 156 L126 126 L156 126 L156 96 L186 96 L326 96 L356 96 L356 126 L386 126 L386 156 L416 156 L416 186 L416 326 L416 356 L386 356 L386 386 L356 386 L356 416 L326 416 L186 416 L156 416 L156 386 L126 386 L126 356 L96 356 L96 326 Z M256 200 A56 56 0 1 0 256 312 A56 56 0 1 0 256 200 Z";
+import styles from "./Logo.module.css";
 
-export function Logo({ size = 24 }: { size?: number }) {
+/** Módulo de la marca Tambo: cuatro copias rotadas dejan el centro abierto. */
+export const TAMBO_MODULE_PATH =
+  "M238 96H350C386 96 416 126 416 162V210H368V180C368 164 356 152 340 152H252C236 152 224 140 224 124V110C224 102 230 96 238 96Z";
+
+const ROTATIONS = [0, 90, 180, 270] as const;
+
+export function Logo({ size = 28 }: { size?: number }) {
   return (
     <svg
-      className="logo"
+      className={styles.logo}
       width={size}
       height={size}
       viewBox="0 0 512 512"
+      fill="none"
       aria-hidden="true"
       focusable="false"
     >
-      <rect width="512" height="512" rx="22%" fill="var(--bg)" />
-      <path
-        d={CHAKANA_PATH}
-        fill="var(--accent)"
-        fillRule="evenodd"
-        stroke="var(--accent)"
-        strokeWidth={18}
-        strokeLinejoin="round"
-        strokeLinecap="round"
-      />
+      <g fill="var(--brand-jade)">
+        {ROTATIONS.map((rotation) => (
+          <path
+            key={rotation}
+            d={TAMBO_MODULE_PATH}
+            transform={rotation === 0 ? undefined : `rotate(${rotation} 256 256)`}
+          />
+        ))}
+      </g>
     </svg>
   );
 }

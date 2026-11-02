@@ -1,0 +1,97 @@
+.filters {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-5) var(--space-9);
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.filterGroup {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex-wrap: wrap;
+}
+
+.filterLabel {
+  font-size: var(--font-size-xs);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.filterOptions {
+  display: flex;
+  gap: var(--space-1);
+  flex-wrap: wrap;
+}
+
+.filterOption {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--font-size-sm);
+  padding: 4px 9px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--control-border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition:
+    background-color var(--dur-fast) ease,
+    color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+}
+
+.filterOption:hover {
+  background: var(--surface-hover);
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+.filterOption.active {
+  background: var(--selection-bg);
+  color: var(--selection-text);
+  border-color: var(--selection-border);
+}
+
+.filterCount {
+  font-size: var(--font-size-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+}
+
+.filterTail {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+
+.filterVisible {
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.filterClear {
+  min-height: 32px;
+  padding: 0 var(--space-4);
+  font-size: var(--font-size-sm);
+}
+
+@media (max-width: 640px) {
+  .filters {
+    align-items: stretch;
+    gap: var(--space-4) var(--space-7);
+  }
+
+  .filterTail {
+    margin-left: 0;
+  }
+
+  .filterOption {
+    min-height: 44px;
+  }
+}

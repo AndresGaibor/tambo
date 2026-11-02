@@ -1,27 +1,28 @@
-import { memo, useEffect, useState, type CSSProperties, type MouseEvent } from "react";
+import { memo, useState, type CSSProperties, type MouseEvent } from "react";
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { GripVertical, Info, Loader2, MoreHorizontal, Cpu, HardDrive, Zap } from "lucide-react";
-import type { AppEntry, Group, GroupColor } from "../schema";
-import { sablierRemainingMs, sablierTone, sablierWord, useStore, type ViewMode } from "../store";
-import { envOf, statusVar, statusWord, fmtBytes, fmtCpu } from "../lib/format";
+import { GripVertical, Info, Loader2, MoreHorizontal } from "lucide-react";
+import type { AppEntry, Group } from "../schema";
+import { useStore, type ViewMode } from "../store";
+import { appStatus } from "../lib/status";
+import { agoOf, envLabel, envOf } from "../lib/format";
 import { highlight } from "../lib/highlight";
 import { Cover } from "./Cover";
 import { AppIdentity } from "./AppIdentity";
+import { StatusMark } from "./StatusMark";
+import styles from "./AppCard.module.css";
 
 export type MenuPoint = { x: number; y: number };
 
 function AppCardImpl({
   app,
   group,
-  color,
   view,
   onOpenMenu,
   onOpenDetails,
 }: {
   app: AppEntry;
   group: Group;
-  color: GroupColor;
   view: ViewMode;
   onOpenMenu: (app: AppEntry, point: MenuPoint) => void;
   onOpenDetails: (appId: string) => void;
@@ -30,7 +31,6 @@ function AppCardImpl({
   const service = useStore((s) => (app.service ? s.services[app.id] : undefined));
   const query = useStore((s) => s.query);
   const powerAction = useStore((s) => s.powerAction);
-  const [now, setNow] = useState(Date.now());
   const [waking, setWaking] = useState(false);
   const editing = useStore((s) => s.editing);
   const selectedApps = useStore((s) => s.selectedApps);
@@ -48,28 +48,49 @@ function AppCardImpl({
   };
 
   const env = envOf(app);
+  const envText = envLabel(env);
   const sablier = service?.sablier;
+  const status = appStatus(app, health, service);
 
-  // Tick para la cuenta regresiva de la sesión de Sablier.
-  useEffect(() => {
-    if (!sablier?.sessionActive) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
-    return () => window.clearInterval(timer);
-  }, [sablier?.sessionActive, sablier?.expiresAt]);
-  // Una app gestionada por Sablier y apagada no está caída: está dormida a
-  // cero, así que el texto lo dice en vez de "Sin comprobar".
-  const word = sablier && service?.state !== "active" ? sablierWord(sablier) : statusWord(health);
-  const statusTone =
-    sablier && service?.state !== "active" ? sablierTone(sablier) : statusVar(health);
+  const statusMeta = (
+    <>
+      <span
+        className={styles.env}
+        data-missing={envText ? undefined : "true"}
+        title={
+          envText ? `Entorno: ${envText}` : "La aplicación no declara un entorno en el catálogo"
+        }
+      >
+        {envText ?? "Sin entorno"}
+      </span>
+      <span className={styles.metaSep} aria-hidden="true">
+        ·
+      </span>
+      <span className={styles.statusInline} data-tone={status.key} title={status.detail}>
+        <StatusMark status={status.key} size={12} />
+        {status.label}
+      </span>
+      {status.checkedAt && (
+        <>
+          <span className={styles.metaSep} aria-hidden="true">
+            ·
+          </span>
+          <span className={styles.metaAge} title={status.detail}>
+            {agoOf(status.checkedAt)}
+          </span>
+        </>
+      )}
+    </>
+  );
 
   // Botones hermanos del enlace, nunca anidados: la zona clicable grande la
   // da el ::after del enlace, y los botones viven por encima.
   const actions = (
-    <div className="card-actions">
+    <div className={styles.actions}>
       {editing && (
         <button
           type="button"
-          className={`card-action-btn${selectedApps.has(app.id) ? " is-selected" : ""}`}
+          className={`card-action-btn${selectedApps.has(app.id) ? ` ${styles.selected}` : ""}`}
           aria-label={
             selectedApps.has(app.id) ? `Deseleccionar ${app.name}` : `Seleccionar ${app.name}`
           }
@@ -79,7 +100,7 @@ function AppCardImpl({
             toggleSelectApp(app.id);
           }}
         >
-          <span className="select-dot" />
+          <span className={styles.selectDot} />
         </button>
       )}
       <button
@@ -124,7 +145,7 @@ function AppCardImpl({
   );
 
   const onLinkClick = async (event: MouseEvent) => {
-    // Si la app está dormida por Sablier, la despertamos primero y luego
+    // Si la app está suspendida por Sablier, la despertamos primero y luego
     // abrimos el enlace, para no mostrar una página caída.
     if (sablier && !sablier.sessionActive && app.service) {
       event.preventDefault();
@@ -145,7 +166,7 @@ function AppCardImpl({
   };
 
   const linkProps = {
-    className: "card-link",
+    className: styles.link,
     href: app.url,
     target: openIn === "newTab" ? ("_blank" as const) : undefined,
     rel: "noopener",
@@ -155,15 +176,14 @@ function AppCardImpl({
   return (
     <div
       ref={sortable.setNodeRef}
-      className={`card card-${view}${sortable.isDragging ? " is-dragging" : ""}`}
+      className={`${styles.card} ${view === "compact" ? styles.compact : styles.covers}${sortable.isDragging ? " is-dragging" : ""}`}
       style={
         {
-          "--g": `var(--c-${color})`,
           transform: CSS.Transform.toString(sortable.transform),
           transition: sortable.transition,
         } as CSSProperties
       }
-      data-down={health?.status === "down" ? "true" : undefined}
+      data-status={status.key}
       onContextMenu={(event) => {
         if ((event.target as HTMLElement).closest("a, button")) return;
         event.preventDefault();
@@ -172,116 +192,30 @@ function AppCardImpl({
     >
       {view === "compact" ? (
         <a {...linkProps}>
-          <span className="compact-head">
-            <AppIdentity app={app} color={color} size={32} radius={8} />
-            <span className="card-name">{highlight(app.name, query)}</span>
+          <span className={styles.head}>
+            <AppIdentity app={app} size={40} radius={10} />
+            <span className={styles.name}>{highlight(app.name, query)}</span>
           </span>
           {app.description && <span className="card-desc">{app.description}</span>}
-          {/* Pie común alineado al fondo: la descripción nunca lo desplaza. */}
-          <span className="compact-foot">
-            {service && service.memoryBytes != null && !service.shared && (
-              <span className="compact-resources" title="RAM y CPU de la unidad systemd">
-                <span className="resource-item">
-                  <HardDrive size={12} strokeWidth={1.75} />
-                  {fmtBytes(service.memoryBytes)}
-                </span>
-                <span className="resource-sep" aria-hidden="true">
-                  ·
-                </span>
-                <span className="resource-item">
-                  <Cpu size={12} strokeWidth={1.75} />
-                  {fmtCpu(service.cpuPercent)}%
-                </span>
-              </span>
-            )}
-            {service?.shared && (
-              <span
-                className="compact-resources shared"
-                title={`Unidad ${app.service} compartida con ${service.shared} apps`}
-              >
-                <Cpu size={12} strokeWidth={1.75} />
-                Compartida ({service.shared})
-              </span>
-            )}
-            {env && (
-              <span className="chip" data-tag={env}>
-                {env}
-              </span>
-            )}
-            {sablier && (
-              <span
-                className="chip chip-sablier"
-                data-tone={sablier.sessionActive ? "on" : "off"}
-                title={
-                  sablier.sessionActive && sablier.expiresAt
-                    ? `En sesión · ${Math.max(1, Math.ceil(sablierRemainingMs(sablier, now) / 60_000))} min restantes · Sablier escala a cero tras ${sablier.sessionMinutes ?? 30} min sin tráfico`
-                    : "Sablier: escala a cero tras 30 min sin tráfico"
-                }
-                aria-label={`Estado Sablier: ${sablier.sessionActive ? "en sesión" : "dormida"}`}
-              >
-                <Zap size={11} strokeWidth={1.75} aria-hidden="true" />
-                {sablier.sessionActive && sablierRemainingMs(sablier, now) > 0
-                  ? "En sesión"
-                  : sablierWord(sablier)}
-              </span>
-            )}
-            <span className="status-inline" data-status={health?.status ?? "unknown"}>
-              <span
-                className="dot"
-                style={{ "--status": statusTone } as CSSProperties}
-                aria-hidden="true"
-              />
-              {word}
-            </span>
-          </span>
+          {/* Una sola fila de pie: entorno y estado. Los recursos siguen en el detalle. */}
+          <span className={styles.foot}>{statusMeta}</span>
         </a>
       ) : (
         <a {...linkProps}>
-          <span className="card-cover">
-            <Cover app={app} color={color} />
+          <span className={styles.cover}>
+            <Cover app={app} />
           </span>
-          <span className="card-body">
-            <span className="card-name">{highlight(app.name, query)}</span>
+          <span className={styles.body}>
+            <span className={styles.name}>{highlight(app.name, query)}</span>
             {app.description && <span className="card-desc">{app.description}</span>}
-            <span className="card-foot">
-              {env && (
-                <span className="chip" data-tag={env}>
-                  {env}
-                </span>
-              )}
-              {sablier && (
-                <span
-                  className="chip chip-sablier"
-                  data-tone={sablier.sessionActive ? "on" : "off"}
-                  title={
-                    sablier.sessionActive && sablier.expiresAt
-                      ? `En sesión · ${Math.max(1, Math.ceil(sablierRemainingMs(sablier, now) / 60_000))} min restantes · Sablier escala a cero tras ${sablier.sessionMinutes ?? 30} min sin tráfico`
-                      : "Sablier: escala a cero tras 30 min sin tráfico"
-                  }
-                  aria-label={`Estado Sablier: ${sablier.sessionActive ? "en sesión" : "dormida"}`}
-                >
-                  <Zap size={11} strokeWidth={1.75} aria-hidden="true" />
-                  {sablier.sessionActive && sablierRemainingMs(sablier, now) > 0
-                    ? "En sesión"
-                    : sablierWord(sablier)}
-                </span>
-              )}
-              <span className="status-inline" data-status={health?.status ?? "unknown"}>
-                <span
-                  className="dot"
-                  style={{ "--status": statusTone } as CSSProperties}
-                  aria-hidden="true"
-                />
-                {word}
-              </span>
-            </span>
+            <span className={styles.foot}>{statusMeta}</span>
           </span>
         </a>
       )}
       {waking && (
         <div className="wake-screen" role="status" aria-live="polite">
           <div className="wake-card">
-            <AppIdentity app={app} color={color} size={56} radius={14} />
+            <AppIdentity app={app} size={56} radius={14} />
             <h2 className="wake-title">{app.name}</h2>
             <p className="wake-status">
               <Loader2 size={16} strokeWidth={1.75} className="spin" />

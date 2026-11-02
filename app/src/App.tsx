@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AppEntry } from "./schema";
 import { flattenApps } from "./schema";
-import { filterGroups } from "./lib/search";
-import { openApp } from "./lib/format";
+import { applyFilters } from "./lib/filters";
+import { openApp, countLabel } from "./lib/format";
 import { useStore } from "./store";
 import { Header } from "./components/Header";
 import { PinnedRow } from "./components/PinnedRow";
@@ -15,19 +15,24 @@ import { ErrorBanner } from "./components/ErrorBanner";
 import { EmptyState } from "./components/EmptyState";
 import { SkeletonBoard } from "./components/SkeletonBoard";
 import { AppMenu } from "./components/AppMenu";
+import { Filters } from "./components/Filters";
 import { KeyboardHelp } from "./components/KeyboardHelp";
 import { Logo } from "./components/Logo";
 import { Pencil } from "lucide-react";
 import { AppIconSprite } from "./components/AppIdentity";
 import type { MenuPoint } from "./components/AppCard";
+import styles from "./App.module.css";
 
 export default function App() {
   const config = useStore((s) => s.config);
   const query = useStore((s) => s.query);
   const services = useStore((s) => s.services);
   const health = useStore((s) => s.health);
-  const quickFilter = useStore((s) => s.quickFilter);
-  const setQuickFilter = useStore((s) => s.setQuickFilter);
+  const envFilter = useStore((s) => s.envFilter);
+  const statusFilter = useStore((s) => s.statusFilter);
+  const setEnvFilter = useStore((s) => s.setEnvFilter);
+  const setStatusFilter = useStore((s) => s.setStatusFilter);
+  const clearFilters = useStore((s) => s.clearFilters);
   const editing = useStore((s) => s.editing);
   const setEditing = useStore((s) => s.setEditing);
   const selectedApps = useStore((s) => s.selectedApps);
@@ -173,7 +178,7 @@ export default function App() {
       (theme === "system" && window.matchMedia("(prefers-color-scheme: light)").matches);
     document
       .querySelectorAll('meta[name="theme-color"]')
-      .forEach((meta) => meta.setAttribute("content", light ? "#FFFFFF" : "#12151C"));
+      .forEach((meta) => meta.setAttribute("content", light ? "#FFFFFF" : "#171D1A"));
   }, [theme]);
 
   // Atajos: / o Cmd+K buscan siempre; e, t y 1-9 son conmutables y nunca
@@ -240,37 +245,32 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, [shortcuts]);
 
-  const filtered = useMemo(() => {
-    let groups = filterGroups(config?.groups ?? [], query);
-    if (quickFilter === "all") return groups;
-    return groups
-      .map((group) => ({
-        ...group,
-        apps: group.apps.filter((app) => {
-          if (quickFilter === "prod") return app.tags.includes("prod");
-          if (quickFilter === "dev") return app.tags.includes("dev");
-          const svc = services?.[app.id];
-          if (quickFilter === "sleeping") return !!svc?.sablier && !svc.sablier.sessionActive;
-          if (quickFilter === "down") return health?.[app.id]?.status === "down";
-          return true;
-        }),
-      }))
-      .filter((g) => g.apps.length > 0);
-  }, [config, query, quickFilter, services, health]);
+  const board = useMemo(
+    () =>
+      applyFilters({
+        groups: config?.groups ?? [],
+        query,
+        env: envFilter,
+        status: statusFilter,
+        health,
+        services,
+      }),
+    [config, query, envFilter, statusFilter, services, health],
+  );
   const hasApps = !!config && flattenApps(config).length > 0;
-  const searching = query.trim().length > 0;
+  const filtersActive = board.active;
   const openMenu = (app: AppEntry, point: MenuPoint) => setMenu({ app, point });
 
   return (
     <>
       <AppIconSprite />
-      <a href="#main-content" className="skip-link">
+      <a href="#main-content" className={styles.skipLink}>
         Saltar al contenido
       </a>
       <Header />
       <ErrorBanner />
       {editing && (
-        <div className="edit-banner" role="status">
+        <div className={styles.editBanner} role="status">
           <Pencil size={14} strokeWidth={1.75} />
           <span>
             Modo edición: arrastra tarjetas/grupos, edita con el lápiz, o haz clic en una tarjeta
@@ -281,7 +281,7 @@ export default function App() {
           </button>
         </div>
       )}
-      <main id="main-content" className="main" data-view={view} tabIndex={-1}>
+      <main id="main-content" className={styles.main} data-view={view} tabIndex={-1}>
         {!config && !loadError && online && <SkeletonBoard />}
         {!config && (!online || !!loadError) && (
           <div className="empty" role="alert">
@@ -299,45 +299,41 @@ export default function App() {
         {config && !hasApps && <EmptyState />}
         {config && hasApps && (
           <>
-            {/* Con búsqueda activa la fila de anclados se oculta: los
-                resultados ya están a la vista y ninguna app se duplica. */}
-            {!searching && <PinnedRow onOpenMenu={openMenu} />}
-            <div className="quick-filters" role="group" aria-label="Filtros rápidos">
-              {(["all", "prod", "dev", "sleeping", "down"] as const).map((f) => (
-                <button
-                  key={f}
-                  type="button"
-                  className={`quick-filter${quickFilter === f ? " is-active" : ""}`}
-                  onClick={() => setQuickFilter(f)}
-                >
-                  {f === "all"
-                    ? "Todas"
-                    : f === "prod"
-                      ? "Prod"
-                      : f === "dev"
-                        ? "Dev"
-                        : f === "sleeping"
-                          ? "Dormidas"
-                          : "Caídas"}
-                </button>
-              ))}
-            </div>
+            {/* Con búsqueda o filtros activos la fila de anclados se oculta:
+                los resultados ya están a la vista y ninguna app se duplica. */}
+            {!filtersActive && <PinnedRow onOpenMenu={openMenu} />}
+            {!editing && (
+              <Filters
+                env={envFilter}
+                status={statusFilter}
+                counts={board.counts}
+                active={filtersActive}
+                visible={board.visible}
+                total={board.total}
+                onEnv={setEnvFilter}
+                onStatus={setStatusFilter}
+                onClear={clearFilters}
+              />
+            )}
             {editing ? (
               <EditableBoard onOpenMenu={openMenu} />
             ) : (
               <>
-                {filtered.map((group) => (
-                  <GroupSection key={group.id} group={group} view={view} onOpenMenu={openMenu} />
+                {board.groups.map((entry) => (
+                  <GroupSection
+                    key={entry.group.id}
+                    group={entry.group}
+                    view={view}
+                    total={entry.total}
+                    filtersActive={filtersActive}
+                    onOpenMenu={openMenu}
+                  />
                 ))}
-                {searching && filtered.length === 0 && (
-                  <div className="empty">
-                    <p>No hay aplicaciones para «{query}»</p>
-                    <button
-                      type="button"
-                      className="btn"
-                      onClick={() => useStore.getState().setQuery("")}
-                    >
-                      Limpiar búsqueda
+                {filtersActive && board.visible === 0 && (
+                  <div className={`empty ${styles.filterEmpty}`} role="status">
+                    <p>No hay aplicaciones que coincidan</p>
+                    <button type="button" className="btn" onClick={clearFilters}>
+                      Limpiar filtros
                     </button>
                   </div>
                 )}
@@ -347,8 +343,8 @@ export default function App() {
         )}
       </main>
       {editing && selectedApps.size > 0 && (
-        <div className="batch-bar" role="toolbar" aria-label="Acciones en lote">
-          <span>{selectedApps.size} seleccionadas</span>
+        <div className={styles.batchBar} role="toolbar" aria-label="Acciones en lote">
+          <span>{countLabel(selectedApps.size, "seleccionada", "seleccionadas")}</span>
           <button
             type="button"
             className="btn btn-accent"

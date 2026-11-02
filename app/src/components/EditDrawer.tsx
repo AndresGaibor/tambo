@@ -1,33 +1,18 @@
 import { useEffect, useRef, useState, type ChangeEvent } from "react";
 import { Trash2, X } from "lucide-react";
 import {
-  GROUP_COLORS,
   configSchema,
   findApp,
   type AppEntry,
   type Cover,
   type Group,
   type GroupColor,
-  type TamboConfig,
 } from "../schema";
 import { removeApp, removeGroup, uniqueId, upsertApp, upsertGroup } from "../lib/edit";
 import { useStore } from "../store";
-
-type AppForm = {
-  name: string;
-  url: string;
-  description: string;
-  tags: string;
-  pinned: boolean;
-  coverKind: Cover["kind"];
-  coverValue: string;
-  coverSrc: string;
-  healthUrl: string;
-  healthExpect: string;
-  service: string;
-  sessionMinutes: string;
-  icon: string;
-};
+import styles from "./EditDrawer.module.css";
+import { EditAppFields, type AppForm } from "./EditAppFields";
+import { EditGroupFields } from "./EditGroupFields";
 
 type GroupForm = { name: string; color: GroupColor; icon: string };
 
@@ -79,11 +64,6 @@ function parseExpect(raw: string): number | [number, number] | null | undefined 
   return null;
 }
 
-function nextColor(config: TamboConfig): GroupColor {
-  const used = new Set(config.groups.map((group) => group.color));
-  return GROUP_COLORS.find((color) => !used.has(color)) ?? "gold";
-}
-
 function fieldErrors(issues: { path: PropertyKey[]; message: string }[]): Record<string, string> {
   const errors: Record<string, string> = {};
   for (const issue of issues) {
@@ -104,7 +84,7 @@ export function EditDrawer() {
   const resolveConflict = useStore((s) => s.resolveConflict);
 
   const [appForm, setAppForm] = useState<AppForm>(EMPTY_APP);
-  const [groupForm, setGroupForm] = useState<GroupForm>({ name: "", color: "gold", icon: "" });
+  const [groupForm, setGroupForm] = useState<GroupForm>({ name: "", color: "moss", icon: "" });
   const [groupId, setGroupId] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -112,7 +92,7 @@ export function EditDrawer() {
   const [initialApp, setInitialApp] = useState<AppForm>(EMPTY_APP);
   const [initialGroup, setInitialGroup] = useState<GroupForm>({
     name: "",
-    color: "gold",
+    color: "moss",
     icon: "",
   });
   const ref = useRef<HTMLElement>(null);
@@ -132,9 +112,9 @@ export function EditDrawer() {
         drawer.groupId && config
           ? config.groups.find((candidate) => candidate.id === drawer.groupId)
           : null;
-      const snapshot = group
+      const snapshot: GroupForm = group
         ? { name: group.name, color: group.color, icon: group.icon ?? "" }
-        : { name: "", color: config ? nextColor(config) : "gold", icon: "" };
+        : { name: "", color: "moss", icon: "" };
       setGroupForm(snapshot);
       setInitialGroup(snapshot);
     }
@@ -336,15 +316,16 @@ export function EditDrawer() {
       <aside
         className="drawer"
         role="dialog"
-        aria-label={isApp ? "Editar app" : "Editar grupo"}
+        aria-modal="true"
+        aria-label={isApp ? "Editar aplicación" : "Editar grupo"}
         ref={ref}
       >
         <header className="drawer-head">
           <h2 className="drawer-title">
             {isApp
               ? isNew
-                ? "Agregar app"
-                : "Editar app"
+                ? "Agregar aplicación"
+                : "Editar aplicación"
               : isNew
                 ? "Agregar grupo"
                 : "Editar grupo"}
@@ -360,12 +341,12 @@ export function EditDrawer() {
         </header>
         <div className="drawer-body">
           {conflict && (
-            <div className="drawer-conflict">
+            <div className={styles.conflict}>
               <p>
                 La configuración cambió fuera de esta sesión mientras editabas. Tu borrador se
                 conserva en este panel; no se ha sobrescrito nada.
               </p>
-              <div className="conflict-actions">
+              <div className={styles.conflictActions}>
                 <button type="button" className="btn" onClick={() => submit()}>
                   Reintentar con mi versión
                 </button>
@@ -383,9 +364,9 @@ export function EditDrawer() {
             </div>
           )}
           {confirmDiscard && (
-            <div className="drawer-conflict">
+            <div className={styles.conflict}>
               <p>Hay cambios sin guardar en este panel.</p>
-              <div className="conflict-actions">
+              <div className={styles.conflictActions}>
                 <button type="button" className="btn" onClick={() => setConfirmDiscard(false)}>
                   Seguir editando
                 </button>
@@ -402,232 +383,28 @@ export function EditDrawer() {
               </div>
             </div>
           )}
-          {saveError && <div className="drawer-conflict">{saveError}</div>}
-          {uploadError && <div className="drawer-conflict">{uploadError}</div>}
+          {saveError && <div className={styles.conflict}>{saveError}</div>}
+          {uploadError && <div className={styles.conflict}>{uploadError}</div>}
 
           {isApp ? (
-            <>
-              <div className="field">
-                <label htmlFor="f-name">Nombre</label>
-                <input
-                  id="f-name"
-                  value={appForm.name}
-                  onChange={(e) => setApp({ name: e.target.value })}
-                />
-                {errors.name && <span className="field-error">{errors.name}</span>}
-              </div>
-              <div className="field">
-                <label htmlFor="f-url">URL</label>
-                <input
-                  id="f-url"
-                  placeholder="https://"
-                  value={appForm.url}
-                  onChange={(e) => setApp({ url: e.target.value })}
-                />
-                {errors.url && <span className="field-error">{errors.url}</span>}
-              </div>
-              <div className="field">
-                <label htmlFor="f-desc">Descripción (opcional)</label>
-                <textarea
-                  id="f-desc"
-                  rows={2}
-                  maxLength={120}
-                  value={appForm.description}
-                  onChange={(e) => setApp({ description: e.target.value })}
-                />
-              </div>
-              <div className="field">
-                <label htmlFor="f-icon">Icono (opcional)</label>
-                <input
-                  id="f-icon"
-                  placeholder="lucide:rocket o un emoji"
-                  value={appForm.icon}
-                  onChange={(e) => setApp({ icon: e.target.value })}
-                />
-                {errors.icon && <span className="field-error">{errors.icon}</span>}
-              </div>
-              <div className="field-row">
-                <div className="field">
-                  <label htmlFor="f-group">
-                    {drawer.mode === "app" && drawer.appId ? "Mover a grupo" : "Grupo"}
-                  </label>
-                  <select id="f-group" value={groupId} onChange={(e) => setGroupId(e.target.value)}>
-                    {config?.groups.map((group) => (
-                      <option key={group.id} value={group.id}>
-                        {group.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="field">
-                  <label htmlFor="f-tags">Etiquetas (coma)</label>
-                  <input
-                    id="f-tags"
-                    placeholder="dev, prod"
-                    value={appForm.tags}
-                    onChange={(e) => setApp({ tags: e.target.value })}
-                  />
-                </div>
-              </div>
-              <label
-                className="field"
-                style={{ flexDirection: "row", alignItems: "center", gap: 8 }}
-              >
-                <input
-                  type="checkbox"
-                  checked={appForm.pinned}
-                  onChange={(e) => setApp({ pinned: e.target.checked })}
-                />
-                Anclada en la fila de anclados
-              </label>
-              <div className="field">
-                <label>Portada</label>
-                <div className="kind-row">
-                  {(["auto", "emoji", "upload", "shot"] as const).map((kind) => {
-                    const active =
-                      kind === "upload"
-                        ? appForm.coverKind === "svg" || appForm.coverKind === "image"
-                        : appForm.coverKind === kind;
-                    return (
-                      <button
-                        key={kind}
-                        type="button"
-                        className="kind-btn"
-                        aria-pressed={active}
-                        onClick={() =>
-                          setApp({
-                            coverKind:
-                              kind === "upload"
-                                ? "image"
-                                : kind === "emoji"
-                                  ? "emoji"
-                                  : kind === "shot"
-                                    ? "shot"
-                                    : "auto",
-                          })
-                        }
-                      >
-                        {kind === "auto"
-                          ? "Automática"
-                          : kind === "emoji"
-                            ? "Emoji"
-                            : kind === "upload"
-                              ? "SVG o imagen"
-                              : "Captura"}
-                      </button>
-                    );
-                  })}
-                </div>
-                {appForm.coverKind === "emoji" && (
-                  <div className="field" style={{ marginTop: 8 }}>
-                    <input
-                      id="f-emoji"
-                      placeholder="🛠️"
-                      value={appForm.coverValue}
-                      onChange={(e) => setApp({ coverValue: e.target.value })}
-                    />
-                    {errors.coverValue && <span className="field-error">{errors.coverValue}</span>}
-                  </div>
-                )}
-                {(appForm.coverKind === "svg" || appForm.coverKind === "image") && (
-                  <div className="field" style={{ marginTop: 8 }}>
-                    <input
-                      id="f-upload"
-                      type="file"
-                      accept=".svg,.png,.webp"
-                      onChange={(e) => void onUpload(e)}
-                    />
-                    {appForm.coverSrc && (
-                      <span className="field-error" style={{ color: "var(--text-muted)" }}>
-                        {appForm.coverSrc}
-                      </span>
-                    )}
-                    {errors.coverSrc && <span className="field-error">{errors.coverSrc}</span>}
-                  </div>
-                )}
-              </div>
-              <div className="field">
-                <label htmlFor="f-health">URL de salud (opcional)</label>
-                <input
-                  id="f-health"
-                  placeholder="http://127.0.0.1:3000"
-                  value={appForm.healthUrl}
-                  onChange={(e) => setApp({ healthUrl: e.target.value })}
-                />
-                {errors.health && <span className="field-error">{errors.health}</span>}
-              </div>
-              <div className="field">
-                <label htmlFor="f-expect">Códigos esperados (opcional)</label>
-                <input
-                  id="f-expect"
-                  placeholder="200-399 o 204"
-                  value={appForm.healthExpect}
-                  onChange={(e) => setApp({ healthExpect: e.target.value })}
-                />
-                {errors.healthExpect && <span className="field-error">{errors.healthExpect}</span>}
-              </div>
-              <div className="field">
-                <label htmlFor="f-service">Unidad systemd (opcional)</label>
-                <input
-                  id="f-service"
-                  placeholder="mi-app.service"
-                  value={appForm.service}
-                  onChange={(e) => setApp({ service: e.target.value })}
-                />
-                {errors.service && <span className="field-error">{errors.service}</span>}
-              </div>
-              <div className="field">
-                <label htmlFor="f-session">Sesión Sablier (min, opcional)</label>
-                <input
-                  id="f-session"
-                  type="number"
-                  min={1}
-                  max={240}
-                  placeholder="30"
-                  value={appForm.sessionMinutes}
-                  onChange={(e) => setApp({ sessionMinutes: e.target.value })}
-                />
-              </div>
-            </>
+            <EditAppFields
+              appForm={appForm}
+              errors={errors}
+              config={config}
+              groupId={groupId}
+              setGroupId={setGroupId}
+              isExisting={drawer.mode === "app" && Boolean(drawer.appId)}
+              setApp={setApp}
+              onUpload={onUpload}
+            />
           ) : (
-            <>
-              <div className="field">
-                <label htmlFor="g-name">Nombre</label>
-                <input
-                  id="g-name"
-                  value={groupForm.name}
-                  onChange={(e) => setGroupForm({ ...groupForm, name: e.target.value })}
-                />
-                {errors.name && <span className="field-error">{errors.name}</span>}
-              </div>
-              <div className="field">
-                <label>Color</label>
-                <div className="color-row">
-                  {GROUP_COLORS.map((color) => (
-                    <button
-                      key={color}
-                      type="button"
-                      className="color-dot"
-                      aria-pressed={groupForm.color === color}
-                      aria-label={color}
-                      title={color}
-                      style={{ background: `var(--c-${color})` }}
-                      onClick={() => setGroupForm({ ...groupForm, color })}
-                    />
-                  ))}
-                </div>
-              </div>
-              <div className="field">
-                <label htmlFor="g-icon">Icono (opcional)</label>
-                <input
-                  id="g-icon"
-                  placeholder="lucide:leaf o un emoji"
-                  value={groupForm.icon}
-                  onChange={(e) => setGroupForm({ ...groupForm, icon: e.target.value })}
-                />
-                {errors.icon && <span className="field-error">{errors.icon}</span>}
-              </div>
-            </>
+            <EditGroupFields
+              name={groupForm.name}
+              icon={groupForm.icon}
+              errors={errors}
+              onName={(name) => setGroupForm({ ...groupForm, name })}
+              onIcon={(icon) => setGroupForm({ ...groupForm, icon })}
+            />
           )}
         </div>
         <footer className="drawer-foot">

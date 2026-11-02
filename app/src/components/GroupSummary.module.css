@@ -1,0 +1,28 @@
+.summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex-wrap: wrap;
+  font-size: var(--font-size-sm);
+  color: var(--text-muted);
+}
+
+.item {
+  white-space: nowrap;
+}
+
+.item[data-status="available"] {
+  color: var(--status-available);
+}
+
+.item[data-status="unresponsive"] {
+  color: var(--status-unresponsive);
+}
+
+.item[data-status="suspended"] {
+  color: var(--status-suspended);
+}
+
+.item[data-status="unchecked"] {
+  color: var(--status-unchecked);
+}

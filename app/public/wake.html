@@ -9,8 +9,8 @@
       body {
         margin: 0;
         height: 100%;
-        background: #0b0d12;
-        color: #e8eaf0;
+        background: #101513;
+        color: #edf3ef;
         font-family:
           system-ui,
           -apple-system,
@@ -57,21 +57,21 @@
       }
       p {
         font-size: 14px;
-        color: #8a92a6;
+        color: #87988e;
         margin: 0;
         max-width: 320px;
       }
       .bar {
         width: 200px;
         height: 4px;
-        background: #232836;
+        background: #303d35;
         border-radius: 2px;
         overflow: hidden;
       }
       .bar > div {
         height: 100%;
         width: 30%;
-        background: #f5b83d;
+        background: #64d8ae;
         border-radius: 2px;
         animation: slide 1.2s ease-in-out infinite;
       }
@@ -84,24 +84,33 @@
         }
       }
       .error {
-        color: #f87171;
+        color: #ff8b8b;
       }
       .btn {
         margin-top: 8px;
         padding: 8px 16px;
         border-radius: 8px;
-        border: 1px solid #232836;
-        background: #12151c;
-        color: #e8eaf0;
+        border: 1px solid #303d35;
+        background: #171d1a;
+        color: #edf3ef;
         cursor: pointer;
         font: inherit;
       }
       @media (prefers-color-scheme: light) {
+        .logo g {
+          fill: #0b7a53;
+        }
+        p {
+          color: #5d6370;
+        }
         .bar {
           background: #e4e0d6;
         }
         .bar > div {
-          background: #e0a020;
+          background: #0b7a53;
+        }
+        .error {
+          color: #b42318;
         }
         .btn {
           color: #1b1d24;
@@ -114,16 +123,23 @@
   <body>
     <div class="wrap">
       <svg class="logo" viewBox="0 0 512 512" aria-hidden="true">
-        <rect width="512" height="512" rx="113" fill="#0b0d12" />
-        <path
-          fill="#F5B83D"
-          fill-rule="evenodd"
-          stroke="#F5B83D"
-          stroke-width="18"
-          stroke-linejoin="round"
-          stroke-linecap="round"
-          d="M96 186 L96 156 L126 156 L126 126 L156 126 L156 96 L186 96 L326 96 L356 96 L356 126 L386 126 L386 156 L416 156 L416 186 L416 326 L416 356 L386 356 L386 386 L356 386 L356 416 L326 416 L186 416 L156 416 L156 386 L126 386 L126 356 L96 356 L96 326 Z M256 200 A56 56 0 1 0 256 312 A56 56 0 1 0 256 200 Z"
-        />
+        <g fill="#64D8AE">
+          <path
+            d="M238 96H350C386 96 416 126 416 162V210H368V180C368 164 356 152 340 152H252C236 152 224 140 224 124V110C224 102 230 96 238 96Z"
+          />
+          <path
+            d="M238 96H350C386 96 416 126 416 162V210H368V180C368 164 356 152 340 152H252C236 152 224 140 224 124V110C224 102 230 96 238 96Z"
+            transform="rotate(90 256 256)"
+          />
+          <path
+            d="M238 96H350C386 96 416 126 416 162V210H368V180C368 164 356 152 340 152H252C236 152 224 140 224 124V110C224 102 230 96 238 96Z"
+            transform="rotate(180 256 256)"
+          />
+          <path
+            d="M238 96H350C386 96 416 126 416 162V210H368V180C368 164 356 152 340 152H252C236 152 224 140 224 124V110C224 102 230 96 238 96Z"
+            transform="rotate(270 256 256)"
+          />
+        </g>
       </svg>
       <h1 id="title">Despertando…</h1>
       <p id="status">Preparando la instancia. Esto puede tardar unos segundos.</p>

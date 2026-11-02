@@ -1,5 +1,3 @@
-import type { GroupColor } from "../schema";
-
 /** Hash FNV-1a de 32 bits: semilla determinista de la portada. */
 export function fnv1a(text: string): number {
   let hash = 0x811c9dc5;
@@ -85,7 +83,7 @@ function dotGrid(color: string, seed: number): string {
   for (let j = 0; j < rows; j++) {
     for (let i = 0; i < cols; i++) {
       parts.push(
-        `<circle cx="${(x0 + i * dx).toFixed(1)}" cy="${(y0 + j * dy).toFixed(1)}" r="2" style="fill:var(--text);fill-opacity:0.16"/>`,
+        `<circle cx="${(x0 + i * dx).toFixed(1)}" cy="${(y0 + j * dy).toFixed(1)}" r="2" style="fill:var(--text-secondary);fill-opacity:0.2"/>`,
       );
     }
   }
@@ -102,13 +100,14 @@ function dotGrid(color: string, seed: number): string {
 
 /**
  * Portada SVG generada: 320x200, siempre igual para el mismo id.
- * Se dibuja en línea para heredar las variables del tema.
+ * Se dibuja en línea para heredar las variables del tema. Usa tinta neutra:
+ * el proyecto se reconoce por su nombre e icono, no por un color de grupo.
  */
-export function generateCover(options: { id: string; color: GroupColor; label: string }): string {
-  const { id, color, label } = options;
+export function generateCover(options: { id: string; label: string }): string {
+  const { id, label } = options;
   const seed = fnv1a(id);
   const variant = seed % 3;
-  const cssColor = `var(--c-${color})`;
+  const cssColor = "var(--text-secondary)";
   const isEmoji = /\p{Extended_Pictographic}/u.test(label);
   const motif =
     variant === 0
@@ -122,13 +121,9 @@ export function generateCover(options: { id: string; color: GroupColor; label: s
     : "font-family:'Space Grotesk Variable',sans-serif;font-weight:600;";
   return [
     `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice" role="presentation">`,
-    `<defs><linearGradient id="tambo-${color}-${variant}" x1="0" y1="0" x2="1" y2="1">`,
-    `<stop offset="0" style="stop-color:${cssColor};stop-opacity:0.22"/>`,
-    `<stop offset="1" style="stop-color:var(--surface)"/>`,
-    `</linearGradient></defs>`,
-    `<rect width="${W}" height="${H}" fill="url(#tambo-${color}-${variant})"/>`,
+    `<rect width="${W}" height="${H}" style="fill:var(--surface-hover)"/>`,
     motif,
-    `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" dominant-baseline="central" style="${fontFamily}font-size:${fontSize}px;fill:var(--text);fill-opacity:0.9">${escapeXml(label)}</text>`,
+    `<text x="${W / 2}" y="${H / 2}" text-anchor="middle" dominant-baseline="central" style="${fontFamily}font-size:${fontSize}px;fill:var(--text-secondary)">${escapeXml(label)}</text>`,
     `</svg>`,
   ].join("");
 }

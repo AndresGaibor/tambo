@@ -1,0 +1,23 @@
+.img,
+.auto {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.img {
+  object-fit: cover;
+  object-position: top;
+}
+
+.band {
+  object-fit: contain;
+  object-position: center;
+  background: var(--bg);
+}
+
+.auto svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}

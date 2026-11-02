@@ -4,8 +4,10 @@ import { CSS } from "@dnd-kit/utilities";
 import { ChevronDown, GripVertical, Plus, icons } from "lucide-react";
 import type { Group } from "../schema";
 import { useStore, type ViewMode } from "../store";
+import { appCountLabel } from "../lib/format";
 import { AppCard, type MenuPoint } from "./AppCard";
 import { GroupSummary } from "./GroupSummary";
+import styles from "./GroupSection.module.css";
 
 function GroupIcon({ icon }: { icon?: string }) {
   if (!icon) return null;
@@ -26,10 +28,15 @@ function GroupIcon({ icon }: { icon?: string }) {
 function GroupSectionImpl({
   group,
   view,
+  total,
+  filtersActive = false,
   onOpenMenu,
 }: {
   group: Group;
   view: ViewMode;
+  /** Apps del proyecto antes de filtrar; solo se usa en la cabecera. */
+  total?: number;
+  filtersActive?: boolean;
   onOpenMenu: (app: Group["apps"][number], point: MenuPoint) => void;
 }) {
   const collapsed = useStore((s) => s.collapsed.includes(group.id));
@@ -38,6 +45,12 @@ function GroupSectionImpl({
   const openDetails = useStore((s) => s.openDetails);
   const openDrawer = useStore((s) => s.openDrawer);
   const sortable = useSortable({ id: group.id, data: { type: "group" }, disabled: !editing });
+  const visible = group.apps.length;
+  const projectTotal = total ?? visible;
+  const countLabel =
+    filtersActive && visible !== projectTotal
+      ? `${visible} de ${appCountLabel(projectTotal)}`
+      : appCountLabel(projectTotal);
 
   return (
     <SortableContext
@@ -47,16 +60,15 @@ function GroupSectionImpl({
     >
       <section
         ref={sortable.setNodeRef}
-        className={`group${collapsed ? " collapsed" : ""}${sortable.isDragging ? " is-dragging" : ""}`}
+        className={`${styles.group}${collapsed ? ` ${styles.collapsed}` : ""}${sortable.isDragging ? " is-dragging" : ""}`}
         style={
           {
-            "--g": `var(--c-${group.color})`,
             transform: CSS.Transform.toString(sortable.transform),
             transition: sortable.transition,
           } as CSSProperties
         }
       >
-        <header className="group-head">
+        <header className={styles.head}>
           {editing && (
             <button
               type="button"
@@ -72,29 +84,35 @@ function GroupSectionImpl({
               <GripVertical size={16} strokeWidth={1.75} />
             </button>
           )}
-          <span className="group-bar" />
-          <h2 className="group-name">
-            <GroupIcon icon={group.icon} /> {group.name}
-          </h2>
-          <span className="group-count">
-            {group.apps.length} {group.apps.length === 1 ? "app" : "apps"}
-          </span>
-          <button
-            type="button"
-            className="btn btn-icon btn-ghost group-collapse"
-            data-collapsed={collapsed ? "true" : "false"}
-            aria-expanded={!collapsed}
-            aria-label={collapsed ? `Expandir ${group.name}` : `Colapsar ${group.name}`}
-            onClick={() => toggleCollapse(group.id)}
-          >
-            <ChevronDown size={18} strokeWidth={1.75} />
-          </button>
+          <div className={styles.title}>
+            {group.icon ? (
+              <span className={styles.icon} aria-hidden="true">
+                <GroupIcon icon={group.icon} />
+              </span>
+            ) : (
+              <span className={styles.bar} aria-hidden="true" />
+            )}
+            <h2 className={styles.name}>{group.name}</h2>
+            <span className={styles.count}>{countLabel}</span>
+          </div>
+          <div className={styles.meta}>
+            <GroupSummary group={group} />
+            <button
+              type="button"
+              className={`btn btn-icon btn-ghost ${styles.collapse}`}
+              data-collapsed={collapsed ? "true" : "false"}
+              aria-expanded={!collapsed}
+              aria-label={collapsed ? `Expandir ${group.name}` : `Colapsar ${group.name}`}
+              onClick={() => toggleCollapse(group.id)}
+            >
+              <ChevronDown size={18} strokeWidth={1.75} />
+            </button>
+          </div>
         </header>
-        {view === "compact" && <GroupSummary group={group} />}
-        <div className="group-grid">
+        <div className={styles.grid}>
           {group.apps.length === 0 && !editing && (
-            <p className="group-empty">
-              Sin apps en este grupo. Activa el modo edición para agregar.
+            <p className={styles.empty}>
+              Sin aplicaciones en este grupo. Activa el modo edición para agregar.
             </p>
           )}
           {group.apps.map((app) => (
@@ -102,7 +120,6 @@ function GroupSectionImpl({
               key={app.id}
               app={app}
               group={group}
-              color={group.color}
               view={view}
               onOpenMenu={onOpenMenu}
               onOpenDetails={openDetails}
@@ -111,10 +128,10 @@ function GroupSectionImpl({
           {editing && (
             <button
               type="button"
-              className="add-card"
+              className={styles.addCard}
               onClick={() => openDrawer({ mode: "app", appId: null, groupId: group.id })}
             >
-              <Plus size={16} strokeWidth={1.75} /> Agregar app
+              <Plus size={16} strokeWidth={1.75} /> Agregar aplicación
             </button>
           )}
         </div>

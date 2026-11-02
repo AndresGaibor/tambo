@@ -82,8 +82,25 @@ export function AppMenu({
   };
 
   const onPower = () => {
-    const { services, powerAction } = useStore.getState();
-    const active = services[app.id]?.state === "active";
+    const { config, services, powerAction } = useStore.getState();
+    const service = services[app.id];
+    const active = service?.state === "active";
+    if (active && service?.shared && service.shared > 1) {
+      const otherApps =
+        config?.groups
+          .flatMap((group) => group.apps)
+          .filter((entry) => entry.id !== app.id && entry.service === app.service)
+          .map((entry) => entry.name)
+          .join(", ") || `${service.shared - 1} aplicaciones más`;
+      if (
+        !window.confirm(
+          `Suspender «${app.name}» también detendrá ${otherApps}, porque comparten el mismo servicio. ¿Continuar?`,
+        )
+      ) {
+        finish();
+        return;
+      }
+    }
     if (app.service) void powerAction(app.id, active ? "stop" : "start");
     finish();
   };
@@ -117,7 +134,7 @@ export function AppMenu({
       {app.service && (
         <button type="button" className="menu-item" role="menuitem" onClick={onPower}>
           <Power size={15} strokeWidth={1.75} />
-          {useStore.getState().services[app.id]?.state === "active" ? "Apagar" : "Encender"}
+          {useStore.getState().services[app.id]?.state === "active" ? "Suspender" : "Reanudar"}
         </button>
       )}
       {editing && (

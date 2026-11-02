@@ -1,10 +1,12 @@
 import { useEffect, useRef, useState, useMemo } from "react";
 import { Copy, Loader2, Power, X, HardDrive, Cpu, Users, Calculator, Zap } from "lucide-react";
-import type { CSSProperties } from "react";
 import { findApp } from "../schema";
 import { sablierRemainingMs, sablierWord, useStore } from "../store";
-import { clockOf, fmtBytes, fmtCpu, statusText, statusVar } from "../lib/format";
+import { clockOf, fmtBytes, fmtCpu } from "../lib/format";
+import { appStatus } from "../lib/status";
 import { AppIdentity } from "./AppIdentity";
+import { StatusMark } from "./StatusMark";
+import styles from "./DetailsDrawer.module.css";
 
 /**
  * Panel de detalles técnicos: URL completa, unidad systemd, recursos y
@@ -16,7 +18,6 @@ export function DetailsDrawer() {
   const config = useStore((s) => s.config);
   const health = useStore((s) => s.health);
   const services = useStore((s) => s.services);
-  const healthUpdatedAt = useStore((s) => s.healthUpdatedAt);
   const close = useStore((s) => s.openDetails);
   const powerAction = useStore((s) => s.powerAction);
   const closeDrawer = useStore((s) => s.closeDrawer);
@@ -65,14 +66,30 @@ export function DetailsDrawer() {
   const { app, group } = found;
   const entry = health[app.id];
   const service = services[app.id];
+  const status = appStatus(app, entry, service, now);
   const hasOwnMetrics = !!service && service.memoryBytes != null && !service.shared;
   const sablier = service?.sablier;
 
   const onPower = async () => {
     if (powering) return;
+    const action = service?.state === "active" ? "stop" : "start";
+    if (action === "stop" && service?.shared && service.shared > 1) {
+      const otherApps =
+        config?.groups
+          .flatMap((entry) => entry.apps)
+          .filter((entry) => entry.id !== app.id && entry.service === app.service)
+          .map((entry) => entry.name)
+          .join(", ") || `${service.shared - 1} aplicaciones más`;
+      if (
+        !window.confirm(
+          `Suspender «${app.name}» también detendrá ${otherApps}, porque comparten el mismo servicio. ¿Continuar?`,
+        )
+      ) {
+        return;
+      }
+    }
     setPowering(true);
     setPowerError(false);
-    const action = service?.state === "active" ? "stop" : "start";
     try {
       await powerAction(app.id, action);
       if (action === "start") {
@@ -91,12 +108,11 @@ export function DetailsDrawer() {
     }
   };
 
-  // Tick para la cuenta regresiva de la sesión de Sablier.
+  // La vigencia y la sesión de Sablier envejecen mientras el panel está abierto.
   useEffect(() => {
-    if (!sablier?.sessionActive) return;
-    const timer = window.setInterval(() => setNow(Date.now()), 5_000);
+    const timer = window.setInterval(() => setNow(Date.now()), 30_000);
     return () => window.clearInterval(timer);
-  }, [sablier?.sessionActive, sablier?.expiresAt]);
+  }, []);
 
   const copy = async () => {
     try {
@@ -140,6 +156,7 @@ export function DetailsDrawer() {
       <aside
         className="drawer"
         role="dialog"
+        aria-modal="true"
         aria-label={`Detalles de ${app.name}`}
         tabIndex={-1}
         ref={ref}
@@ -161,7 +178,7 @@ export function DetailsDrawer() {
         }}
       >
         <header className="drawer-head">
-          <AppIdentity app={app} color={group.color} size={32} radius={8} />
+          <AppIdentity app={app} size={40} radius={10} />
           <h2 className="drawer-title">{app.name}</h2>
           <button
             type="button"
@@ -176,19 +193,15 @@ export function DetailsDrawer() {
           </button>
         </header>
         <div className="drawer-body">
-          <p className="details-status">
-            <span
-              className="dot"
-              style={{ "--status": statusVar(entry) } as CSSProperties}
-              aria-hidden="true"
-            />
-            {statusText(entry)}
+          <p className={styles.status} data-tone={status.key}>
+            <StatusMark status={status.key} size={16} />
+            {status.label}
           </p>
-          <p className="details-note">Última comprobación: {clockOf(healthUpdatedAt)}.</p>
+          <p className={styles.note}>{status.detail}</p>
 
           <div className="field">
             <label htmlFor="d-url">URL</label>
-            <div className="details-row">
+            <div className={styles.row}>
               <input id="d-url" readOnly value={app.url} className="details-mono" />
               <button
                 type="button"
@@ -208,21 +221,21 @@ export function DetailsDrawer() {
 
           <div className="field">
             <label>Grupo</label>
-            <p className="details-value">{group.name}</p>
+            <p className={styles.value}>{group.name}</p>
           </div>
 
           {app.service ? (
             <div className="field">
               <label>Unidad systemd</label>
-              <p className="details-value details-mono">{app.service}</p>
-              <p className="details-value details-mono details-muted">
+              <p className={`${styles.value} ${styles.mono}`}>{app.service}</p>
+              <p className={`${styles.value} ${styles.mono} ${styles.muted}`}>
                 Estado: {service?.state ?? "desconocido"}
               </p>
             </div>
           ) : (
             <div className="field">
               <label>Recursos</label>
-              <p className="details-value details-muted">
+              <p className={`${styles.value} ${styles.muted}`}>
                 No disponible: la app no declara unidad systemd.
               </p>
             </div>
@@ -231,8 +244,11 @@ export function DetailsDrawer() {
           {sablier && (
             <div className="field" role="status" aria-live="polite">
               <label>Escala a cero (Sablier)</label>
-              <p className="details-value">
-                <span className="sablier-state" data-tone={sablier.sessionActive ? "on" : "off"}>
+              <p className={styles.value}>
+                <span
+                  className={styles.sablierState}
+                  data-tone={sablier.sessionActive ? "on" : "off"}
+                >
                   <Zap size={13} strokeWidth={1.75} aria-hidden="true" />
                   {sablier.sessionActive && sablierRemainingMs(sablier, now) > 0
                     ? `En sesión · ${Math.max(1, Math.ceil(sablierRemainingMs(sablier, now) / 60_000))} min`
@@ -242,9 +258,9 @@ export function DetailsDrawer() {
               {sablier.sessionActive &&
                 sablier.expiresAt &&
                 sablierRemainingMs(sablier, now) > 0 && (
-                  <div className="sablier-progress" aria-hidden="true">
+                  <div className={styles.sablierProgress} aria-hidden="true">
                     <div
-                      className="sablier-progress-bar"
+                      className={styles.sablierProgressBar}
                       style={{
                         width: `${Math.max(2, Math.round((sablierRemainingMs(sablier, now) / ((sablier.sessionMinutes ?? 30) * 60_000)) * 100))}%`,
                         background:
@@ -277,13 +293,13 @@ export function DetailsDrawer() {
                   </>
                 )}
               </dl>
-              <p className="details-value details-muted">
+              <p className={`${styles.value} ${styles.muted}`}>
                 {sablier.sessionActive
                   ? "La instancia está en sesión: Sablier la detiene y la devuelve a cero cuando la sesión termina."
-                  : "Está dormida a cero. Al abrir la app, Sablier la despierta y abre una sesión nueva de 30 min."}
+                  : "Está suspendida a cero. Al abrir la aplicación, Sablier la despierta y abre una sesión nueva de 30 min."}
               </p>
               {powerError && (
-                <p className="details-value" style={{ color: "var(--down)" }}>
+                <p className={styles.value} style={{ color: "var(--down)" }}>
                   No se pudo despertar. Reintenta en unos segundos.
                 </p>
               )}
@@ -296,38 +312,38 @@ export function DetailsDrawer() {
               <dl className="server-pop-grid">
                 <dt>RAM</dt>
                 <dd>
-                  <div className="resource-row">
+                  <div className={styles.resourceRow}>
                     <HardDrive size={14} strokeWidth={1.75} />
                     <span>{fmtBytes(service.memoryBytes ?? 0)}</span>
-                    <span className="resource-hint">memoria anónima del cgroup</span>
+                    <span className={styles.resourceHint}>memoria anónima del cgroup</span>
                   </div>
                 </dd>
                 <dt>CPU</dt>
                 <dd>
-                  <div className="resource-row">
+                  <div className={styles.resourceRow}>
                     <Cpu size={14} strokeWidth={1.75} />
                     <span>{fmtCpu(service.cpuPercent)}%</span>
-                    <span className="resource-hint">del total de la VM (4 núcleos)</span>
+                    <span className={styles.resourceHint}>del total de la VM (4 núcleos)</span>
                   </div>
                 </dd>
               </dl>
             ) : service?.shared ? (
               <>
-                <p className="details-value details-muted">
+                <p className={`${styles.value} ${styles.muted}`}>
                   No disponible por app: la unidad <code>{app.service}</code> sirve a{" "}
                   {service.shared} apps y sus contadores son del conjunto. El total aparece en
                   Servidor OCI, en el encabezado.
                 </p>
                 {sharedBreakdown && (
-                  <details className="shared-breakdown" open>
+                  <details className={styles.sharedBreakdown} open>
                     <summary>
                       <Users size={14} strokeWidth={1.75} />
                       Desglose estimado por app ({sharedBreakdown.count} apps)
                       <Calculator size={13} strokeWidth={1.75} />
                     </summary>
-                    <dl className="shared-breakdown-grid">
+                    <dl className={styles.sharedBreakdownGrid}>
                       <dt>Total unidad</dt>
-                      <dd className="total-row">
+                      <dd className={styles.totalRow}>
                         <span>
                           <HardDrive size={13} strokeWidth={1.5} />
                           {fmtBytes(sharedBreakdown.totalMem)}
@@ -340,7 +356,7 @@ export function DetailsDrawer() {
                         </span>
                       </dd>
                       <dt>Por app (reparto equitativo estimado)</dt>
-                      <dd className="per-app-row">
+                      <dd className={styles.perAppRow}>
                         <span>
                           <HardDrive size={13} strokeWidth={1.5} />
                           {fmtBytes(sharedBreakdown.memPerApp)} c/u
@@ -353,15 +369,15 @@ export function DetailsDrawer() {
                         </span>
                       </dd>
                       <dt>Apps en esta unidad</dt>
-                      <dd className="apps-list">
+                      <dd className={styles.appsList}>
                         {sharedBreakdown.sharedApps.map((name, i) => (
-                          <span key={i} className="app-tag">
+                          <span key={i} className={styles.appTag}>
                             {name}
                           </span>
                         ))}
                       </dd>
                     </dl>
-                    <p className="breakdown-note">
+                    <p className={styles.breakdownNote}>
                       <em>Nota:</em> Los cgroups no distinguen entre procesos de distintas apps en
                       la misma unidad. El reparto equitativo es una estimación; el consumo real
                       puede variar según la carga de cada app.
@@ -370,7 +386,7 @@ export function DetailsDrawer() {
                 )}
               </>
             ) : (
-              <p className="details-value details-muted">No disponible.</p>
+              <p className={`${styles.value} ${styles.muted}`}>No disponible.</p>
             )}
           </div>
 
@@ -384,17 +400,17 @@ export function DetailsDrawer() {
               {powering ? (
                 <>
                   <Loader2 size={15} strokeWidth={1.75} className="spin" />
-                  Despertando…
+                  {service?.state === "active" ? "Suspendiendo…" : "Reanudando…"}
                 </>
               ) : (
                 <>
                   <Power size={15} strokeWidth={1.75} />
-                  {service?.state === "active" ? "Apagar" : "Encender"}
+                  {service?.state === "active" ? "Suspender servicio" : "Reanudar servicio"}
                 </>
               )}
               {powerError && (
-                <span className="card-error" role="alert">
-                  No se pudo despertar
+                <span className={styles.cardError} role="alert">
+                  {service?.state === "active" ? "No se pudo suspender" : "No se pudo reanudar"}
                 </span>
               )}
             </button>

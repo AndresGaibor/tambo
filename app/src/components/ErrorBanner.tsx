@@ -1,6 +1,7 @@
 import { X } from "lucide-react";
 import { useStore } from "../store";
 import { clockOf } from "../lib/format";
+import styles from "./ErrorBanner.module.css";
 
 /** Bandera superior: errores de carga, desconexión y avisos de acción. */
 export function ErrorBanner() {
@@ -18,7 +19,7 @@ export function ErrorBanner() {
 
   if (loadError) {
     return (
-      <div className="banner" role="alert">
+      <div className={styles.banner} role="alert">
         <span>No se pudo leer la configuración: {loadError}</span>
         <button type="button" className="btn" onClick={() => void load()}>
           Reintentar
@@ -29,7 +30,7 @@ export function ErrorBanner() {
 
   if (offline) {
     return (
-      <div className="banner banner-offline" role="status">
+      <div className={styles.banner} role="status">
         <span>
           Sin conexión con Tambo — se muestran los accesos guardados · última sincronización{" "}
           {clockOf(lastSyncAt)}
@@ -43,7 +44,7 @@ export function ErrorBanner() {
 
   if (actionError) {
     return (
-      <div className="banner" role="status">
+      <div className={styles.banner} role="status">
         <span>{actionError}</span>
         <button
           type="button"

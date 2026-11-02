@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import type { HealthEntry } from "../server/health";
 import type { ServiceEntry } from "../server/services";
+import type { EnvFilter, StatusFilter } from "./lib/filters";
 import { configSchema, type SablierState, type TamboConfig } from "./schema";
 import type { MachineStats } from "../server/stats";
 
@@ -15,22 +16,15 @@ export type DrawerState =
   | { mode: "group"; groupId: string | null };
 
 /**
- * Texto corto del estado de Sablier para una app gestionada: en sesión
- * mientras la instancia está despierta, dormida si está a cero.
+ * Texto corto de la sesión de Sablier: en sesión mientras la instancia está
+ * despierta, fuera de sesión si está a cero. Es una dimensión distinta de la
+ * disponibilidad, así que no repite «Suspendida».
  */
 export function sablierWord(state: SablierState | undefined): string {
   if (!state) return "Sablier";
   if (state.sessionActive) return "En sesión";
   if (state.status === "starting" || state.status === "pending") return "Despertando";
-  return "Dormida";
-}
-
-/** Tono del chip de Sablier: verde en sesión, apagado si duerme. */
-export function sablierTone(state: SablierState | undefined): string {
-  if (!state) return "var(--unknown)";
-  if (state.sessionActive) return "var(--ok)";
-  if (state.status === "starting" || state.status === "pending") return "var(--warn)";
-  return "var(--unknown)";
+  return "Fuera de sesión";
 }
 
 /** Milisegundos que restan de la sesión de Sablier, o 0 si expiró o no hay. */
@@ -180,6 +174,7 @@ type TamboState = {
   applyCachedConfig: (config: TamboConfig, savedAt: number) => void;
   load: () => Promise<void>;
   loadHealth: () => Promise<void>;
+  checkServices: () => Promise<void>;
   loadServices: () => Promise<void>;
   powerAction: (appId: string, action: "start" | "stop") => Promise<void>;
   clearActionError: () => void;
@@ -190,8 +185,11 @@ type TamboState = {
   undo: () => void;
   canUndo: boolean;
   setQuery: (query: string) => void;
-  quickFilter: "all" | "prod" | "dev" | "sleeping" | "down";
-  setQuickFilter: (filter: "all" | "prod" | "dev" | "sleeping" | "down") => void;
+  envFilter: EnvFilter;
+  statusFilter: StatusFilter;
+  setEnvFilter: (filter: EnvFilter) => void;
+  setStatusFilter: (filter: StatusFilter) => void;
+  clearFilters: () => void;
   selectedApps: Set<string>;
   toggleSelectApp: (appId: string) => void;
   clearSelection: () => void;
@@ -227,7 +225,8 @@ export const useStore = create<TamboState>((set, get) => ({
   saveStatus: "idle",
   conflict: false,
   query: "",
-  quickFilter: "all",
+  envFilter: "all",
+  statusFilter: "all",
   editing: false,
   selectedApps: new Set(),
   drawer: { mode: "closed" },
@@ -308,7 +307,7 @@ export const useStore = create<TamboState>((set, get) => ({
         return;
       }
       const raw = (await response.json()) as Record<string, HealthEntry>;
-      // Una app gestionada por Sablier y dormida no está caída: la marca
+      // Una app gestionada por Sablier y suspendida no está caída: la marca
       // como "unknown" para no disparar alertas rojas en la tarjeta.
       const services = get().services;
       const health: Record<string, HealthEntry> = { ...raw };
@@ -326,6 +325,48 @@ export const useStore = create<TamboState>((set, get) => ({
     } catch {
       // Fallo solo de salud: se conservan los últimos datos y se marca que
       // están desactualizados; la conexión del portal no cambia por esto.
+      set({ healthStale: true });
+    }
+  },
+
+  /**
+   * Distinto de loadHealth: esto pide al servidor que compruebe las URLs de
+   * verdad. El POST responde 202 de inmediato, así que se relee el snapshot
+   * hasta que cambien las horas de comprobación o venza el margen.
+   */
+  checkServices: async () => {
+    const targets =
+      get()
+        .config?.groups.flatMap((group) => group.apps)
+        .filter((app) => app.health).length ?? 0;
+    if (targets === 0) return;
+    const before = new Map(
+      Object.entries(get().health).map(([id, entry]) => [id, entry.checkedAt ?? ""]),
+    );
+    try {
+      const response = await fetch("/api/health/refresh", { method: "POST" });
+      if (!response.ok) {
+        set({ healthStale: true });
+        return;
+      }
+      const deadline = Date.now() + 15_000;
+      let attempt = 0;
+      while (Date.now() < deadline) {
+        await new Promise((resolve) => setTimeout(resolve, attempt++ === 0 ? 700 : 1_000));
+        await get().loadHealth();
+        const current = get().health;
+        const ids = Object.keys(current);
+        if (
+          ids.length > 0 &&
+          ids.every((id) => {
+            const checkedAt = current[id]?.checkedAt ?? "";
+            return checkedAt !== "" && checkedAt !== before.get(id);
+          })
+        ) {
+          return;
+        }
+      }
+    } catch {
       set({ healthStale: true });
     }
   },
@@ -385,11 +426,11 @@ export const useStore = create<TamboState>((set, get) => ({
         return;
       }
       set({ actionError: null });
-      get().pushToast(action === "start" ? "App despertada" : "App apagada", "ok");
+      get().pushToast(action === "start" ? "Servicio reanudado" : "Servicio suspendido", "ok");
       // Notificación nativa del SO (si el usuario la permitió).
       if (typeof Notification !== "undefined" && Notification.permission === "granted") {
         try {
-          new Notification(action === "start" ? "App despertada" : "App apagada", {
+          new Notification(action === "start" ? "Servicio reanudado" : "Servicio suspendido", {
             body: appId,
             icon: "/icon.svg",
             tag: `tambo-${appId}`,
@@ -521,7 +562,9 @@ export const useStore = create<TamboState>((set, get) => ({
   },
 
   setQuery: (query) => set({ query }),
-  setQuickFilter: (quickFilter) => set({ quickFilter }),
+  setEnvFilter: (envFilter) => set({ envFilter }),
+  setStatusFilter: (statusFilter) => set({ statusFilter }),
+  clearFilters: () => set({ query: "", envFilter: "all", statusFilter: "all" }),
 
   setEditing: (editing) => set({ editing, drawer: { mode: "closed" }, selectedApps: new Set() }),
 
