@@ -1,0 +1,6 @@
+.hit {
+  background: var(--selection-bg);
+  color: var(--selection-text);
+  border-radius: 2px;
+  padding: 0 1px;
+}

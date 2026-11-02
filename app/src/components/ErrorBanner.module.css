@@ -1,0 +1,13 @@
+.banner {
+  position: sticky;
+  top: 56px;
+  z-index: 39;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-5);
+  padding: var(--space-3) var(--space-7);
+  font-size: var(--font-size-md);
+  background: color-mix(in srgb, var(--status-unresponsive) 14%, var(--surface));
+  border-bottom: 1px solid color-mix(in srgb, var(--status-unresponsive) 40%, transparent);
+}

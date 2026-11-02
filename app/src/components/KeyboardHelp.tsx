@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { X, Keyboard } from "lucide-react";
+import styles from "./KeyboardHelp.module.css";
 
 const SHORTCUTS = [
   { keys: "/", desc: "Buscar aplicaciones" },
@@ -60,7 +61,7 @@ export function KeyboardHelp() {
             <X size={16} strokeWidth={1.75} />
           </button>
         </header>
-        <ul className="shortcut-list">
+        <ul className={styles.list}>
           {SHORTCUTS.map((s) => (
             <li key={s.keys}>
               <kbd>{s.keys}</kbd>

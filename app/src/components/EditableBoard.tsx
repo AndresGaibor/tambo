@@ -22,6 +22,7 @@ import { useStore } from "../store";
 import { GroupSection } from "./GroupSection";
 import type { MenuPoint } from "./AppCard";
 import type { AppEntry } from "../schema";
+import styles from "./EditableBoard.module.css";
 
 type SortableData = {
   type?: string;
@@ -112,8 +113,10 @@ export function EditableBoard({
       onDragOver={onDragOver}
       onDragEnd={onDragEnd}
     >
-      <DragOverlay>{activeId ? <div className="drag-overlay">{activeId}</div> : null}</DragOverlay>
-      <p className="edit-hint">
+      <DragOverlay>
+        {activeId ? <div className={styles.dragOverlay}>{activeId}</div> : null}
+      </DragOverlay>
+      <p className={styles.hint}>
         Modo edición: arrastra el asa de una tarjeta o grupo, o enfócala, pulsa Espacio o Enter y
         usa las flechas para moverla. También puedes abrir el menú y usar “Editar” para moverla de
         grupo con el formulario.
@@ -128,7 +131,7 @@ export function EditableBoard({
       </SortableContext>
       <button
         type="button"
-        className="add-group"
+        className={styles.addGroup}
         onClick={() => openDrawer({ mode: "group", groupId: null })}
       >
         <Plus size={16} strokeWidth={1.75} /> Agregar grupo

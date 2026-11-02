@@ -10,6 +10,7 @@ import {
 } from "../schema";
 import { removeApp, removeGroup, uniqueId, upsertApp, upsertGroup } from "../lib/edit";
 import { useStore } from "../store";
+import styles from "./EditDrawer.module.css";
 
 type AppForm = {
   name: string;
@@ -354,12 +355,12 @@ export function EditDrawer() {
         </header>
         <div className="drawer-body">
           {conflict && (
-            <div className="drawer-conflict">
+            <div className={styles.conflict}>
               <p>
                 La configuración cambió fuera de esta sesión mientras editabas. Tu borrador se
                 conserva en este panel; no se ha sobrescrito nada.
               </p>
-              <div className="conflict-actions">
+              <div className={styles.conflictActions}>
                 <button type="button" className="btn" onClick={() => submit()}>
                   Reintentar con mi versión
                 </button>
@@ -377,9 +378,9 @@ export function EditDrawer() {
             </div>
           )}
           {confirmDiscard && (
-            <div className="drawer-conflict">
+            <div className={styles.conflict}>
               <p>Hay cambios sin guardar en este panel.</p>
-              <div className="conflict-actions">
+              <div className={styles.conflictActions}>
                 <button type="button" className="btn" onClick={() => setConfirmDiscard(false)}>
                   Seguir editando
                 </button>
@@ -396,8 +397,8 @@ export function EditDrawer() {
               </div>
             </div>
           )}
-          {saveError && <div className="drawer-conflict">{saveError}</div>}
-          {uploadError && <div className="drawer-conflict">{uploadError}</div>}
+          {saveError && <div className={styles.conflict}>{saveError}</div>}
+          {uploadError && <div className={styles.conflict}>{uploadError}</div>}
 
           {isApp ? (
             <>
@@ -476,7 +477,7 @@ export function EditDrawer() {
               </label>
               <div className="field">
                 <label>Portada</label>
-                <div className="kind-row">
+                <div className={styles.kindRow}>
                   {(["auto", "emoji", "upload", "shot"] as const).map((kind) => {
                     const active =
                       kind === "upload"
@@ -486,7 +487,7 @@ export function EditDrawer() {
                       <button
                         key={kind}
                         type="button"
-                        className="kind-btn"
+                        className={styles.kindBtn}
                         aria-pressed={active}
                         onClick={() =>
                           setApp({

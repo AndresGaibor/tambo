@@ -21,6 +21,7 @@ import { Logo } from "./components/Logo";
 import { Pencil } from "lucide-react";
 import { AppIconSprite } from "./components/AppIdentity";
 import type { MenuPoint } from "./components/AppCard";
+import styles from "./App.module.css";
 
 export default function App() {
   const config = useStore((s) => s.config);
@@ -263,13 +264,13 @@ export default function App() {
   return (
     <>
       <AppIconSprite />
-      <a href="#main-content" className="skip-link">
+      <a href="#main-content" className={styles.skipLink}>
         Saltar al contenido
       </a>
       <Header />
       <ErrorBanner />
       {editing && (
-        <div className="edit-banner" role="status">
+        <div className={styles.editBanner} role="status">
           <Pencil size={14} strokeWidth={1.75} />
           <span>
             Modo edición: arrastra tarjetas/grupos, edita con el lápiz, o haz clic en una tarjeta
@@ -280,7 +281,7 @@ export default function App() {
           </button>
         </div>
       )}
-      <main id="main-content" className="main" data-view={view} tabIndex={-1}>
+      <main id="main-content" className={styles.main} data-view={view} tabIndex={-1}>
         {!config && !loadError && online && <SkeletonBoard />}
         {!config && (!online || !!loadError) && (
           <div className="empty" role="alert">
@@ -329,7 +330,7 @@ export default function App() {
                   />
                 ))}
                 {filtersActive && board.visible === 0 && (
-                  <div className="empty filter-empty" role="status">
+                  <div className={`empty ${styles.filterEmpty}`} role="status">
                     <p>No hay aplicaciones que coincidan</p>
                     <button type="button" className="btn" onClick={clearFilters}>
                       Limpiar filtros
@@ -342,7 +343,7 @@ export default function App() {
         )}
       </main>
       {editing && selectedApps.size > 0 && (
-        <div className="batch-bar" role="toolbar" aria-label="Acciones en lote">
+        <div className={styles.batchBar} role="toolbar" aria-label="Acciones en lote">
           <span>{countLabel(selectedApps.size, "seleccionada", "seleccionadas")}</span>
           <button
             type="button"
