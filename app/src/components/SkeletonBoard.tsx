@@ -1,3 +1,5 @@
+import groupStyles from "./GroupSection.module.css";
+
 /** Esqueleto de tarjeta para el estado de carga inicial. */
 export function SkeletonCard() {
   return (
@@ -16,12 +18,12 @@ export function SkeletonCard() {
 export function SkeletonBoard() {
   return (
     <div className="main" data-view="grid">
-      <section className="group">
-        <header className="group-head">
-          <span className="group-bar" />
-          <h2 className="group-name">Cargando…</h2>
+      <section className={groupStyles.group}>
+        <header className={groupStyles.head}>
+          <span className={groupStyles.bar} />
+          <h2 className={groupStyles.name}>Cargando…</h2>
         </header>
-        <div className="group-grid">
+        <div className={groupStyles.grid}>
           {Array.from({ length: 6 }).map((_, i) => (
             <SkeletonCard key={i} />
           ))}

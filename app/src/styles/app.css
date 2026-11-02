@@ -242,90 +242,7 @@ html.wco .header .menu {
 
 /* Anclados: migrado a PinnedRow.module.css */
 
-/* ===== Grupos ===== */
-
-.group {
-  margin-bottom: 28px;
-}
-
-.group-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 14px;
-  scroll-margin-top: 72px;
-}
-
-.group-title {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1 1 260px;
-  min-width: 0;
-  flex-wrap: wrap;
-}
-
-.group-icon {
-  display: inline-grid;
-  place-items: center;
-  width: 20px;
-  height: 22px;
-  color: var(--text-secondary);
-  flex: none;
-}
-
-.group-bar {
-  width: 4px;
-  height: 22px;
-  border-radius: 2px;
-  background: var(--text-secondary);
-  flex: none;
-}
-
-.group-name {
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 600;
-  margin: 0;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.group-count {
-  color: var(--text-muted);
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.group-meta {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  flex-wrap: wrap;
-  margin-left: auto;
-}
-
-.group-collapse {
-  color: var(--text-muted);
-  display: flex;
-  transition: rotate var(--dur-fast) ease-out;
-}
-
-.group-collapse[data-collapsed="true"] {
-  rotate: -90deg;
-}
-
-.group-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
-  gap: 16px;
-}
-
-.group.collapsed .group-grid {
-  display: none;
-}
+/* Grupos: migrados a GroupSection.module.css */
 
 /* ===== Tarjeta: estructura común ===== */
 
@@ -732,23 +649,6 @@ html.wco .header .menu {
   margin: -8px 0 16px;
 }
 
-.add-card {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 96px;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius-card);
-  color: var(--text-muted);
-  font-size: 13px;
-}
-
-.add-card:hover {
-  border-color: var(--accent);
-  color: var(--accent-text);
-}
-
 .add-group {
   width: 100%;
   padding: 12px;
@@ -969,10 +869,6 @@ html.wco .header .menu {
   .main {
     padding: 16px max(16px, env(safe-area-inset-left, 0px))
       calc(32px + env(safe-area-inset-bottom, 0px));
-  }
-
-  .group-grid {
-    grid-template-columns: 1fr;
   }
 
   .server-pop {
@@ -1774,15 +1670,6 @@ html.wco .header .menu {
 }
 .skip-link:focus {
   left: 0;
-}
-
-.group-empty {
-  grid-column: 1 / -1;
-  text-align: center;
-  color: var(--text-muted);
-  font-size: 13px;
-  padding: 24px 0;
-  font-style: italic;
 }
 
 /* Filtros: migrados a Filters.module.css */

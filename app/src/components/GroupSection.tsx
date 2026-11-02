@@ -7,6 +7,7 @@ import { useStore, type ViewMode } from "../store";
 import { appCountLabel } from "../lib/format";
 import { AppCard, type MenuPoint } from "./AppCard";
 import { GroupSummary } from "./GroupSummary";
+import styles from "./GroupSection.module.css";
 
 function GroupIcon({ icon }: { icon?: string }) {
   if (!icon) return null;
@@ -59,7 +60,7 @@ function GroupSectionImpl({
     >
       <section
         ref={sortable.setNodeRef}
-        className={`group${collapsed ? " collapsed" : ""}${sortable.isDragging ? " is-dragging" : ""}`}
+        className={`${styles.group}${collapsed ? ` ${styles.collapsed}` : ""}${sortable.isDragging ? " is-dragging" : ""}`}
         style={
           {
             transform: CSS.Transform.toString(sortable.transform),
@@ -67,7 +68,7 @@ function GroupSectionImpl({
           } as CSSProperties
         }
       >
-        <header className="group-head">
+        <header className={styles.head}>
           {editing && (
             <button
               type="button"
@@ -83,22 +84,22 @@ function GroupSectionImpl({
               <GripVertical size={16} strokeWidth={1.75} />
             </button>
           )}
-          <div className="group-title">
+          <div className={styles.title}>
             {group.icon ? (
-              <span className="group-icon" aria-hidden="true">
+              <span className={styles.icon} aria-hidden="true">
                 <GroupIcon icon={group.icon} />
               </span>
             ) : (
-              <span className="group-bar" aria-hidden="true" />
+              <span className={styles.bar} aria-hidden="true" />
             )}
-            <h2 className="group-name">{group.name}</h2>
-            <span className="group-count">{countLabel}</span>
+            <h2 className={styles.name}>{group.name}</h2>
+            <span className={styles.count}>{countLabel}</span>
           </div>
-          <div className="group-meta">
+          <div className={styles.meta}>
             <GroupSummary group={group} />
             <button
               type="button"
-              className="btn btn-icon btn-ghost group-collapse"
+              className={`btn btn-icon btn-ghost ${styles.collapse}`}
               data-collapsed={collapsed ? "true" : "false"}
               aria-expanded={!collapsed}
               aria-label={collapsed ? `Expandir ${group.name}` : `Colapsar ${group.name}`}
@@ -108,9 +109,9 @@ function GroupSectionImpl({
             </button>
           </div>
         </header>
-        <div className="group-grid">
+        <div className={styles.grid}>
           {group.apps.length === 0 && !editing && (
-            <p className="group-empty">
+            <p className={styles.empty}>
               Sin aplicaciones en este grupo. Activa el modo edición para agregar.
             </p>
           )}
@@ -127,7 +128,7 @@ function GroupSectionImpl({
           {editing && (
             <button
               type="button"
-              className="add-card"
+              className={styles.addCard}
               onClick={() => openDrawer({ mode: "app", appId: null, groupId: group.id })}
             >
               <Plus size={16} strokeWidth={1.75} /> Agregar aplicación
