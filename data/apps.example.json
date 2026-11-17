@@ -29,7 +29,7 @@
             "url": "http://127.0.0.1:PORT"
           },
           "service": "elcaliz-storybook.service",
-          "icon": "brand:storybook.svg"
+          "icon": "lucide:book-open"
         },
         {
           "id": "elcaliz-admin",
@@ -47,7 +47,7 @@
           "health": {
             "url": "http://127.0.0.1:PORT"
           },
-          "service": "elcaliz-admin.service",
+          "service": "elcaliz-dev.service",
           "icon": "tambo:admin"
         },
         {
@@ -66,7 +66,7 @@
           "health": {
             "url": "http://127.0.0.1:PORT"
           },
-          "service": "elcaliz-web.service",
+          "service": "elcaliz-dev.service",
           "icon": "tambo:erp"
         },
         {
@@ -85,7 +85,7 @@
           "health": {
             "url": "http://127.0.0.1:PORT"
           },
-          "service": "elcaliz-api.service",
+          "service": "elcaliz-dev.service",
           "icon": "tambo:api"
         },
         {
@@ -104,7 +104,7 @@
           "health": {
             "url": "http://127.0.0.1:PORT"
           },
-          "service": "elcaliz-asistente.service",
+          "service": "elcaliz-dev.service",
           "icon": "tambo:assistant"
         }
       ]

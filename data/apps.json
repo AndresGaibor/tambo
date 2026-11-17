@@ -14,8 +14,8 @@
       "apps": [
         {
           "id": "elcaliz-storybook",
-          "name": "Catálogo",
-          "description": "Catálogo de componentes y vistas del ERP (Ladle)",
+          "name": "Storybook",
+          "description": "Catálogo de componentes y vistas del ERP",
           "url": "https://oracle.tail4a8b59.ts.net:6006",
           "tags": [
             "dev"
@@ -28,7 +28,7 @@
             "url": "http://127.0.0.1:6007"
           },
           "service": "elcaliz-storybook.service",
-          "icon": "lucide:book-open"
+          "icon": "tambo:storybook"
         },
         {
           "id": "elcaliz-admin",
@@ -46,7 +46,7 @@
           "health": {
             "url": "http://127.0.0.1:15174"
           },
-          "service": "elcaliz-admin.service",
+          "service": "elcaliz-dev.service",
           "icon": "tambo:admin"
         },
         {
@@ -65,7 +65,7 @@
           "health": {
             "url": "http://127.0.0.1:15173"
           },
-          "service": "elcaliz-web.service",
+          "service": "elcaliz-dev.service",
           "icon": "tambo:erp"
         },
         {
@@ -84,7 +84,7 @@
           "health": {
             "url": "http://127.0.0.1:18787/salud"
           },
-          "service": "elcaliz-api.service",
+          "service": "elcaliz-dev.service",
           "icon": "tambo:api"
         },
         {
@@ -101,9 +101,9 @@
             "src": "covers/assistant.svg"
           },
           "health": {
-            "url": "http://127.0.0.1:5174"
+            "url": "http://127.0.0.1:5184"
           },
-          "service": "elcaliz-asistente.service",
+          "service": "elcaliz-dev.service",
           "icon": "tambo:assistant"
         }
       ]
