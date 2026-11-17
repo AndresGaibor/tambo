@@ -149,8 +149,8 @@
     <script>
       (function () {
         const params = new URLSearchParams(location.search);
+        const id = params.get("id");
         const url = params.get("url");
-        const health = params.get("health");
         const name = params.get("name") || "la app";
         const title = document.getElementById("title");
         const status = document.getElementById("status");
@@ -159,54 +159,68 @@
         title.textContent = "Despertando " + name + "…";
 
         let attempts = 0;
-        const maxAttempts = 60; // ~60s
+        const maxAttempts = 90;
+        let timer = null;
+
+        function showError(message) {
+          status.textContent = message;
+          status.classList.add("error");
+          retry.style.display = "inline-block";
+        }
 
         async function check() {
           attempts++;
           try {
-            const res = await fetch(health, { mode: "no-cors", cache: "no-store" });
-            // no-cors devuelve opaque; asumimos éxito si no lanza.
-            if (attempts >= 3) {
-              status.textContent = "Ya casi está…";
-            }
-            // Intentar una petición real (puede fallar por CORS, pero intentamos).
+            const res = await fetch("/api/wake?id=" + encodeURIComponent(id), {
+              cache: "no-store",
+            });
+            let body = null;
             try {
-              const r = await fetch(health, { cache: "no-store" });
-              if (r.ok) {
-                status.textContent = "Listo. Redirigiendo…";
-                setTimeout(() => {
-                  location.href = url;
-                }, 400);
-                return;
-              }
+              body = await res.json();
             } catch {}
+
+            if (res.status === 400 || res.status === 404) {
+              showError("La app no está en el catálogo.");
+              return;
+            }
+            if (body && body.ready === true) {
+              status.textContent = "Listo. Redirigiendo…";
+              setTimeout(() => {
+                location.href = url;
+              }, 400);
+              return;
+            }
+            if (!res.ok || res.status === 503 || !body) {
+              throw new Error("retry");
+            }
             if (attempts < maxAttempts) {
-              setTimeout(check, 1000);
+              timer = setTimeout(check, 1000);
             } else {
-              status.textContent = "No se pudo despertar la app.";
-              status.classList.add("error");
-              retry.style.display = "inline-block";
+              showError("No se pudo despertar la app.");
             }
           } catch {
-            if (attempts < maxAttempts) setTimeout(check, 1000);
-            else {
-              status.textContent = "No se pudo despertar la app.";
-              status.classList.add("error");
-              retry.style.display = "inline-block";
+            if (attempts < maxAttempts) {
+              timer = setTimeout(check, 1000);
+            } else {
+              showError("No se pudo despertar la app.");
             }
           }
         }
 
         retry.addEventListener("click", () => {
           attempts = 0;
+          if (timer) clearTimeout(timer);
           status.classList.remove("error");
           retry.style.display = "none";
           status.textContent = "Reintentando…";
           check();
         });
 
-        // Dar tiempo a que Sablier arranque (el portal ya lo pidió).
-        setTimeout(check, 2000);
+        if (!id || !url) {
+          showError("No se pudo despertar la app.");
+          return;
+        }
+        timer = setTimeout(check, 1000);
       })();
     </script>
   </body>

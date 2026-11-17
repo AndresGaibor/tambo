@@ -1,9 +1,10 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { basename, join, resolve, sep } from "node:path";
-import { configSchema } from "../src/schema";
+import { configSchema, findApp } from "../src/schema";
+import type { AppEntry, TamboConfig } from "../src/schema";
 import type { ConfigStore } from "./config-store";
+import { probeHealth } from "./health";
 import type { HealthService } from "./health";
-
 export const MAX_BODY_BYTES = 1024 * 1024;
 export const MAX_ASSET_BYTES = 2 * 1024 * 1024;
 
@@ -87,6 +88,34 @@ export function getHealth(service: HealthService): ApiResponse {
 export function refreshHealth(service: HealthService): ApiResponse {
   void service.refresh();
   return { status: 202, body: { ok: true } };
+}
+
+/** La página /wake.html lo consulta; el sondeo corre en la VM porque el 127.0.0.1 del navegador no es el del servidor. */
+export async function getWake(deps: {
+  appId: string | null;
+  getConfig: () => TamboConfig | null;
+  probe?: (app: AppEntry) => Promise<{ ok: boolean; code?: number; ms?: number }>;
+}): Promise<ApiResponse> {
+  const appId = deps.appId?.trim();
+  if (!appId) return { status: 400, body: { error: "falta ?id" }, headers: noCache };
+  const config = deps.getConfig();
+  if (!config) {
+    return { status: 503, body: { error: "configuración no disponible" }, headers: noCache };
+  }
+  const found = findApp(config, appId);
+  if (!found) return { status: 404, body: { error: "app desconocida" }, headers: noCache };
+  const { app } = found;
+  const result = await (deps.probe ?? probeHealth)(app);
+  return {
+    status: 200,
+    body: {
+      ready: result.ok,
+      app: { id: app.id, name: app.name, url: app.url },
+      ...(result.code !== undefined ? { code: result.code } : {}),
+      ...(result.ms !== undefined ? { ms: result.ms } : {}),
+    },
+    headers: noCache,
+  };
 }
 
 const STATIC_TYPES: Record<string, string> = {

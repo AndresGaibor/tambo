@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
 import { configSchema } from "../src/schema";
 import { ConfigStore } from "./config-store";
-import { getConfig, putConfig, resolveStaticPath } from "./handlers";
+import { getConfig, getWake, putConfig, resolveStaticPath } from "./handlers";
 
 const base = configSchema.parse({
   version: 1,
@@ -111,5 +111,49 @@ describe("resolveStaticPath", () => {
   it("solo acepta extensiones de la lista cerrada", () => {
     expect(resolveStaticPath(dir, "assets", "x.txt").ok).toBe(false);
     expect(resolveStaticPath(dir, "assets", "logo.svg").ok).toBe(true);
+  });
+});
+
+describe("getWake", () => {
+  const up = configSchema.parse({
+    version: 1,
+    settings: {},
+    groups: [
+      {
+        id: "g",
+        name: "G",
+        color: "gold",
+        apps: [
+          { id: "elcaliz-admin", name: "El Cáliz", url: "http://127.0.0.1:15175" },
+        ],
+      },
+    ],
+  });
+  const probeUp = async () => ({ ok: true, code: 200, ms: 12 });
+  const probeDown = async () => ({ ok: false, code: 502, ms: 12 });
+
+  it("app existente arriba → 200 ready:true con app.id/url", async () => {
+    const res = await getWake({ appId: "elcaliz-admin", getConfig: () => up, probe: probeUp });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      ready: true,
+      app: { id: "elcaliz-admin", url: "http://127.0.0.1:15175" },
+    });
+  });
+
+  it("app caída → ready:false", async () => {
+    const res = await getWake({ appId: "elcaliz-admin", getConfig: () => up, probe: probeDown });
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({ ready: false });
+  });
+
+  it("id desconocido → 404", async () => {
+    const res = await getWake({ appId: "nope", getConfig: () => up, probe: probeUp });
+    expect(res.status).toBe(404);
+  });
+
+  it("sin id → 400", async () => {
+    const res = await getWake({ appId: null, getConfig: () => up, probe: probeUp });
+    expect(res.status).toBe(400);
   });
 });

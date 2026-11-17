@@ -154,12 +154,43 @@ mostrar su uso de CPU y memoria. Si usas Sablier, también puede solicitar el
 despertar de una aplicación suspendida y mostrar su sesión. Deja estas
 opciones fuera del catálogo si no necesitas controlar procesos del servidor.
 
+### Escalado a cero (Sablier)
+
+Una app que se apaga por inactividad sigue en el catálogo: `service` apunta a la
+unidad `systemd --user` que la arranca y Tambo consulta a Sablier para mostrar
+*Suspendida* o *En sesión* (con el tiempo que le queda) en lugar de un error.
+
+- La unidad debe existir de verdad y llevar el bloque `[X-Sablier]` con
+  `Enable=true`. Sin ese bloque Sablier no la ve y la tarjeta pierde la sesión y
+  el botón de despertar.
+- *Encender* delega en Sablier, así que abre la misma sesión que abriría la URL y
+  no compite con el autopagado.
+- `sessionMinutes` cambia la duración de esa sesión (por defecto 30 min).
+- Varias apps pueden declarar la misma unidad: se consulta una sola vez y la
+  tarjeta indica cuántas la comparten.
+- Una unidad que detiene un supervisor con `SIGTERM` debe declarar
+  `SuccessExitStatus=143`; si no, el estado queda `failed` y no *Suspendida*.
+
+`health.url` comprueba que **algo** responde en ese puerto, no que sea la app.
+Dos proyectos con el mismo puerto dan *Disponible* en falso: fija el puerto de
+cada servidor de desarrollo (`--strictPort`) y comprueba el `title` de la
+respuesta antes de fiarte del estado.
+
+Para el icono, `brand:<archivo>.svg` requiere que el archivo exista en
+`app/public/assets/brand/`; si no está, usa `lucide:<nombre>`.
+
+Cuando una app suspendida se abre desde el portal, la pestaña
+`/wake.html?id=<app>&url=<url>&name=<nombre>` sondea `GET /api/wake?id=<app>`
+en el servidor. Este comprueba `health.url` desde la VM (el `127.0.0.1` del
+navegador no es el del servidor y la comprobación desde el cliente falla por
+CORS) y redirige cuando `ready` es true.
+
 ## Detalles técnicos
 
 - Interfaz: React, TypeScript y Vite+ (`app/`).
 - Configuración validada con Zod (`app/src/schema.ts`).
 - Datos y portadas: `data/`.
-- API local: `/api/config`, `/api/health` y `/api/services`.
+- API local: `/api/config`, `/api/health`, `/api/services` y `/api/wake`.
 - `compose.yaml` y `caddy/` contienen el despliegue Docker/Caddy de este
   repositorio; revisa y adapta red, dominios, TLS y permisos antes de reutilizarlo.
 

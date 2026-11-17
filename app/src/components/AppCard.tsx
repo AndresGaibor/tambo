@@ -150,8 +150,7 @@ function AppCardImpl({
     if (sablier && !sablier.sessionActive && app.service) {
       event.preventDefault();
       setWaking(true);
-      const healthUrl = app.health?.url ?? "";
-      const wakeUrl = `/wake.html?name=${encodeURIComponent(app.name)}&url=${encodeURIComponent(app.url)}&health=${encodeURIComponent(healthUrl)}`;
+      const wakeUrl = `/wake.html?name=${encodeURIComponent(app.name)}&url=${encodeURIComponent(app.url)}&id=${encodeURIComponent(app.id)}`;
       // Abrir la pestaña de inmediato (sincrónico) para evitar que el
       // navegador bloquee la ventana emergente tras el await.
       const win = window.open(wakeUrl, "_blank", "noopener");

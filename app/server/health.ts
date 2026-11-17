@@ -53,6 +53,28 @@ const TIMEOUT_MS = 2_000;
 
 type CheckOutcome = { ok: boolean; code?: number; ms?: number };
 
+export async function probeHealth(
+  app: AppEntry,
+  fetchImpl: typeof fetch = fetch,
+): Promise<{ ok: boolean; code?: number; ms?: number }> {
+  const url = app.health?.url ?? app.url;
+  const started = performance.now();
+  try {
+    const response = await fetchImpl(url, {
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+      headers: { "user-agent": "tambo-health" },
+      redirect: "follow",
+    });
+    const ms = Math.round(performance.now() - started);
+    return {
+      ok: matchesExpect(app.health?.expect, response.status),
+      code: response.status,
+      ms,
+    };
+  } catch {
+    return { ok: false, ms: Math.round(performance.now() - started) };
+  }
+}
 /**
  * Chequeo periódico de salud desde la VM: recorre las apps con health.url
  * cada settings.healthIntervalSec segundos, con concurrencia máxima de 6.
@@ -134,23 +156,6 @@ export class HealthService {
   }
 
   private async check(app: AppEntry): Promise<CheckOutcome> {
-    const url = app.health?.url;
-    if (!url) return { ok: false };
-    const started = performance.now();
-    try {
-      const response = await this.fetchImpl(url, {
-        signal: AbortSignal.timeout(TIMEOUT_MS),
-        headers: { "user-agent": "tambo-health" },
-        redirect: "follow",
-      });
-      const ms = Math.round(performance.now() - started);
-      return {
-        ok: matchesExpect(app.health?.expect, response.status),
-        code: response.status,
-        ms,
-      };
-    } catch {
-      return { ok: false, ms: Math.round(performance.now() - started) };
-    }
+    return probeHealth(app, this.fetchImpl);
   }
 }

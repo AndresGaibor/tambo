@@ -11,6 +11,7 @@ import {
   getHealth,
   getServices,
   getSablierHealth,
+  getWake,
   postService,
   putConfig,
   refreshHealth,
@@ -215,6 +216,11 @@ export function tamboPlugin(): Plugin {
 
           if (path === "/api/health/refresh" && method === "POST") {
             send(res, refreshHealth(health));
+            return;
+          }
+
+          if (path === "/api/wake" && method === "GET") {
+            send(res, await getWake({ appId: params.get("id"), getConfig: () => latest }));
             return;
           }
 
